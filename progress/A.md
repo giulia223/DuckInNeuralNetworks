@@ -18,7 +18,8 @@ Task list copied from `docs/PROJECT.md` §8. Tick a task when it is done and add
   - **Notes:** shapes from the spec already read as a duck, no changes needed. Added `save_imprints` / `load_imprints`.
 - [x] **A2 — `ducklab/data.py`** per §6 (torchvision download to `data/`, normalise with dataset mean/std, cache tensors). Test: shapes and subset determinism (same seed → same indices). `hasyv2` can wait until A10b.
   - **Notes:** tests use a small fake dataset, so `pytest` needs no download. MNIST and Fashion-MNIST checked for real (load in seconds once downloaded). The CIFAR-10 server was very slow on Dec 10 (~100 KB/s for 170 MB), so **Silviu should download it early**.
-- [ ] **A3 — `ducklab/init.py`** per §6. Test: after `glorot_uniform` the weight std ≈ `sqrt(2/(fan_in+fan_out))`; scale multiplies std.
+- [x] **A3 — `ducklab/init.py`** per §6. Test: after `glorot_uniform` the weight std ≈ `sqrt(2/(fan_in+fan_out))`; scale multiplies std.
+  - **Notes:** with `default`, biases also keep PyTorch's values (only the weights are scaled).
 - [ ] **A4 — `ducklab/models/mlp.py`**: `build(in_dim=784, width=512, n_classes=10)` → Flatten, `fc1` (in→w), ReLU, `fc2` (w→w), ReLU, `fc3` (w→10). `DEFAULT_DUCK_LAYERS = ["fc2.weight"]`. Test forward shape.
 - [ ] **A5 — `ducklab/metrics.py`** per §6. Tests: `rmsd(w, w) == 0`; on a large Glorot-uniform matrix `duck_score` is 0.83 ± 0.02 right after a mask imprint (not 1: weights inside the duck still vary) and 0.77 ± 0.02 for permute; ≈ 0 for random weights without a duck; `rmsd_rel` unchanged when W and W₀ are scaled together.
 - [ ] **A6 — `ducklab/train.py` + `ducklab/runner.py`** per §6, incl. epoch-0 evaluation, `examples_seen`, divergence flag, NaN stop, time guard, snapshots, resume. Test: 1-epoch run on 512 random samples writes a valid `history.json`; a custom `epoch_indices` is respected (examples_seen matches); a `permute` run and a run without a duck give identical losses.

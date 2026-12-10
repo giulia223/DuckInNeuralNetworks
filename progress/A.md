@@ -8,7 +8,8 @@ Task list copied from `docs/PROJECT.md` §8. Tick a task when it is done and add
 
 ## Tasks
 
-- [ ] **A0 — Init repo** (~15 min)
+- [x] **A0 — Init repo** (~15 min)
+  - **Notes (Dec 10):** fresh clone + clean venv + `pip install` + `pytest` passes on Windows, Python 3.13, torch 2.15.0. `docs/PROJECT.md` updated, see its §12. **Still open [HUMAN]:** invite Silviu and send the URL.
   - [HUMAN] Create the public GitHub repo (done: https://github.com/giulia223/DuckInNeuralNetworks); add Silviu as collaborator; send Silviu the URL.
   - Create the layout from §5.1: `requirements.txt` (torch, torchvision, numpy, pandas, matplotlib, scikit-image, imageio, tqdm, pytest), `pytest.ini`, `.gitignore` (`data/`, `results/**/snapshots/`, `__pycache__/`, `.venv/`, `*.pt`, LaTeX build files), `README.md` (title, one-paragraph summary from §2–3, setup: `python -m venv .venv && pip install -r requirements.txt`, "Reproduce" section to be filled later), empty `ducklab/__init__.py`, `ducklab/models/__init__.py`, `progress/A.md`, `progress/B.md` (each a copy of that person's task list with checkboxes; B maintains B.md afterwards), `report/`, `slides/`, `figures/`, `results/`. Keep this file at `docs/PROJECT.md`.
   - Commit `A0: repo skeleton`, push to `main`, create branch `a-dev`.

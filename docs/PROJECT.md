@@ -245,7 +245,8 @@ def imprint_(param: torch.nn.Parameter, method: str, strength: float | None = No
                     initial weights on the duck's pixels (random order inside and outside the duck,
                     seeded). Training is identical to a run without a duck, so the run is its own
                     no-duck control.
-      "mask"      : W <- W * M                           (paper's method, default for RQ1; strength ignored)
+      "mask"      : W <- W * M                           (paper's method, default for RQ1; strength ignored).
+                    Rows without any duck become dead neurons (34% of fc2) and never train.
       "additive"  : W <- W + s * std(W) * (M - mean(M))  (default s = 2.0). WARNING: raises the spectral
                     norm a lot in wide layers and can break training (§12). Only used in E1.1.
       "magnitude" : W <- W * (1 + s * M)                 (default s = 1.0; duck weights larger)
@@ -357,10 +358,11 @@ def run_all(exp: str, runs: dict[str, dict], argv=None) -> argparse.Namespace:
 
 # ---------- ducklab/plots.py ----------
 def load_histories(exp: str) -> pd.DataFrame          # one row per (run, epoch, layer)
-def plot_curves(df, y: str, hue: str, path, x: str = "epoch", logy=False)
-def heatmap_grid(run_dirs, param: str, epochs: list[int], path)  # rows=runs, cols=epochs
+def plot_curves(df, y: str, hue: str, path, x: str = "epoch", logy=False, title=None)
+    # filter df to one layer first when y is measured per layer (rmsd, rmsd_rel, duck_score, duck_ssim, score_kept)
+def heatmap_grid(run_dirs, param: str, epochs: list[int], path, labels=None, title=None)  # rows=runs, cols=epochs, -1=last
 def duck_gif(run_dir, param: str, path)
-def init_vs_final_scatter(run_dir, param: str, path)  # paper Fig. 3 style, 2-D histogram
+def init_vs_final_scatter(run_dir, param: str, path, title=None)  # paper Fig. 3 style, 2-D histogram
 
 # ---------- every model file (models/*.py) ----------
 def build(**kwargs) -> nn.Module

@@ -106,7 +106,14 @@ The width trend matches the paper. None of these four runs ended diverged. Later
 - Small scale fades the duck, as we predicted. **Scale 4 does not preserve it better than scale 1**, so "larger scale → lazier" may fail at a fixed lr of 0.1.
 - Width 1024 at scale 4 goes to NaN even without a duck. Expect failed cells in the RQ2 grid.
 
-### 4.4 Compute
+### 4.4 The mask method leaves dead neurons
+Found while testing the plots (widths 32, 128, 512; 20 epochs on 4k images). The duck does not reach the top and bottom of the matrix, so about **34% of the rows of `fc2` start as all zeros**. With zero bias these neurons output 0, ReLU passes no gradient, and the rows were still exactly 0 after training, in all three runs.
+
+- A masked network is effectively narrower than its stated width.
+- Those rows can never fill with noise, so the score overstates how well the duck survives. The `permute` method does not have this problem.
+- The paper's letter "a" may have the same effect if it leaves empty rows. I have not checked this.
+
+### 4.5 Compute
 - E1.2 should take roughly 15 minutes in total with the real code (it also evaluates on all images every epoch), far below the 40-minute limit.
 - HASYv2 at width 256 is about 2 s per full epoch, so **500 epochs ≈ 18 min and 1000 ≈ 35 min** (timed on random data of the same shape).
 - 6–14 threads were faster than 20, so `set_num_threads(os.cpu_count())` from §4 is not the best setting here.

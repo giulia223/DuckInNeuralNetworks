@@ -64,7 +64,10 @@ These are social media posts, not a paper. Our contribution is measuring the eff
 
 i7-12700H, CPU only (no CUDA), PyTorch 2.12, Fashion-MNIST, SGD lr 0.1.
 
-### 4.1 The additive duck (our default, s = 2) can break training
+### 4.1 The additive duck (our old default, s = 2) can break training
+
+> **Correction after the full runs:** these pilot numbers are after only 10 epochs. With 30 epochs and the duck in one layer, the additive runs nearly catch up (0.839 against 0.862), so there it slows training rather than breaking it. With the duck in two layers (width 512), one of two seeds never learned. Use the numbers in `results/rq1/FINDINGS.md`.
+
 20k images, 10 epochs, duck in `fc2`:
 
 | Width | Method | Test acc | duck_score start → end | RMSD / std₀ |
@@ -139,7 +142,7 @@ Title, authors and year checked against the paper itself or OpenAlex, except whe
 - **Jacot, Gabriel & Hongler 2018**, NeurIPS, arXiv:1806.07572. Neural Tangent Kernel: infinitely wide nets train like a fixed kernel method.
 - **Lee et al. 2019**, NeurIPS, arXiv:1902.06720. Wide nets behave like their linearization around the initial weights, also at practical sizes.
 - **Chizat, Oyallon & Bach 2019**, NeurIPS, arXiv:1812.07956. Lazy training comes from scaling, not only from width, and CNNs perform worse in that regime. **Key for RQ2.**
-- **Woodworth et al. 2020**, arXiv:2002.09277. Init scale controls the move between "kernel" and "rich" regimes. **Key for RQ2; not in PROJECT.md.** *(check venue)*
+- **Woodworth et al. 2020**, COLT, pp. 3635–3673, arXiv:2002.09277. Init scale controls the move between "kernel" and "rich" regimes. **Key for RQ2; not in PROJECT.md.**
 - **Geiger et al. 2020**, *J. Stat. Mech.* 113301, arXiv:1906.08034. Tests both regimes on MNIST, Fashion-MNIST and CIFAR-10. Fully connected nets generally did better lazy, CNNs better with feature learning. **Closest to RQ2 and useful for RQ3; not in PROJECT.md.**
 
 **Initialization**
@@ -150,7 +153,7 @@ Title, authors and year checked against the paper itself or OpenAlex, except whe
 
 **Distance from init, and what init decides**
 - **Nagarajan & Kolter 2019**, arXiv:1901.01672 (NeurIPS 2017 workshop). SGD implicitly limits the distance from init.
-- **Neyshabur et al. 2019**, ICLR, arXiv:1805.12076. Why over-parameterized nets generalize better; capacity measured per unit. *(check venue)*
+- **Neyshabur et al. 2019**, arXiv:1805.12076 (2018 preprint; ICLR 2019 venue not confirmed). Why over-parameterized nets generalize better; capacity measured per unit.
 - **Zhang, Bengio & Singer 2022**, *JMLR* 23, arXiv:1902.01996. Some layers can be reset to init without harm, others cannot. PROJECT.md says 2019, which is the preprint; tell Silviu, who has it in B5.
 - **Frankle & Carbin 2019**, ICLR, arXiv:1803.03635. Lottery tickets: some subnetworks train well because of their initial weights.
 - **Frankle, Schwab & Morcos 2020**, ICLR, arXiv:2002.10365. Large changes happen in the first few hundred iterations, so **log the duck within epoch 1**, not only per epoch.
@@ -158,7 +161,7 @@ Title, authors and year checked against the paper itself or OpenAlex, except whe
 **Late loss jumps**
 - **Cohen et al. 2021**, ICLR, arXiv:2103.00065. Full-batch gradient descent runs at the edge of stability.
 - **Thilak et al. 2022**, arXiv:2206.04817. "Slingshot" loss spikes late in training with adaptive optimizers.
-- **Liu et al. 2026**, arXiv:2605.06152. Argues those spikes are a float32 artefact.
+- **Liu et al. 2026**, NeurIPS (accepted), arXiv:2605.06152. Argues those spikes are a float32 artefact.
 
 **Data:** Thoma 2017, *The HASYv2 dataset*, arXiv:1701.08380.
 

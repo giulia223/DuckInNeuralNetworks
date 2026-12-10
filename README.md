@@ -9,9 +9,9 @@ We then look at the initialization scheme and scale, other architectures (CNN, R
 
 Course project for *Archaeology of Intelligent Machines*, University of Bucharest, by Giulia and Silviu.
 
-**Status:** the shared code works (`v0.1-core`). The experiments have not been run yet.
+**Status:** the shared code works (`v0.1-core`). The first experiments are done (`results/rq1/FINDINGS.md`): wide networks keep the duck, narrow ones lose it.
 
-![A duck in a 256x256 weight matrix before and after 3 epochs of training](figures/smoke_duck.png)
+![The duck in weight matrices of different widths, from epoch 0 to 150](figures/rq1_heatmaps_widths.png)
 
 ## Setup
 
@@ -33,6 +33,9 @@ Run scripts from the repository root. Datasets are downloaded to `data/` on firs
 | Command | Output | Time on a laptop CPU |
 |---|---|---|
 | `python -m experiments.smoke` | `figures/smoke_duck.png` | about 10 s |
+| `python -m experiments.rq1_imprint_methods` | 14 runs in `results/rq1/` | 13 min |
+| `python -m experiments.rq1_width_sweep` | 14 runs in `results/rq1/` | 13 min |
+| `python -m experiments.rq1_figures` | `results/rq1/summary.csv` and all `figures/rq1_*` (needs both commands above) | 1 min |
 
 More rows follow as experiments are finished.
 

@@ -8,6 +8,7 @@ Task list copied from `docs/PROJECT.md` §8. Tick a task when it is done and add
 - **Silviu:** download CIFAR-10 early; the server was very slow on Dec 10.
 - **Silviu:** the duck keeps its shape, so it is small in long, thin layers: it covers 1% of the CNN's `fc1` (128x3136), 4% of the ResNet's `fc`, 9% of the ViT's `qkv`, against 27% of a square layer. `permute` still works but starts from a lower score (0.18 / 0.34 / 0.49 against 0.77), so compare layers by `score_kept`. `mask` would set 99% of the CNN's `fc1` to zero, so I suggest masking only `conv2` in the CNN's `mask_sgd` runs.
 - **Silviu:** please read `docs/PROJECT.md` §12 before starting. The default duck method, the RQ3 variants and part of the §6 interface changed on Dec 10. Object now if something does not work for you; §6 is frozen at `v0.1-core`.
+- **Silviu, by Dec 11 evening:** `report/sections/prelim_b.tex` (B7). `report/prelim.tex` includes it automatically, and `report/refs_b.bib` too. Please also send your full name and email for the title.
 
 ## Tasks
 
@@ -39,12 +40,14 @@ Task list copied from `docs/PROJECT.md` §8. Tick a task when it is done and add
   - **Notes:** 14 runs in 12.5 min, settings as in the spec. Duck score kept rises from 60% (width 32) to 90% (width 1024). No run diverged, many temporary loss spikes.
 - [ ] **A10b — RQ1 E1.3 HASYv2**: `hasyv2` loader, script, `--quick` check, then the 2 long runs in the background (start them early; they can run while writing).
 - [ ] **A11 — RQ1 figures, `summary.csv`, `FINDINGS.md`** (compare explicitly with the paper's claims in §2.1).
+  - **In progress (Dec 10):** figures, `summary.csv` and `FINDINGS.md` are done for E1.1 and E1.2 (`python -m experiments.rq1_figures`). E1.3 (HASYv2) is still missing.
 - [ ] **A12 — RQ2** script + run + figures + `summary.csv` + `FINDINGS.md`.
 - [ ] **A13 — (optional) E2.2** CNN init sweep, after B's `cnn.py` is on `main`.
 - [ ] **A14 — Preliminary report (due Dec 12)** — needs B7 (by Dec 11 evening).
   - [HUMAN] In Overleaf: Menu → Download → Source for the template; put `acl.sty` and `acl_natbib.bst` in `report/`.
   - Write `report/prelim.tex` from the template (Appendix A) with title, both authors, and sections covering the instructors' 5 points (§1.2): related work (`prelim_a.tex`: paper summary + init/lazy-training related work), data & EDA and compute (`\input{sections/prelim_b}`), modeling strategy + metrics (from §3, §6, §7), first results (A8/A9 figures if available, else smoke figure), questions & bottlenecks (§11). Bibliography `refs_a,refs_b`. Compile (Overleaf or `latexmk -pdf`) and check it is ≥ 2 pages.
   - [HUMAN] Upload the PDF to the instructors' link and email them with the repo URL and the questions in §11.
+  - **Draft ready (Dec 10):** `report/prelim.tex` + `refs_a.bib`, never compiled (no LaTeX on this laptop). Still open: Silviu's `sections/prelim_b.tex`, names and emails, compiling in Overleaf, reading it through, sending it.
 - [ ] **A15 — Final report, A's sections** (see §10) + `refs_a.bib` (verify every entry; add DOIs/URLs).
 - [ ] **A16 — `slides/a.md`** (Marp, 5–6 slides): the paper in one slide, the duck method, RQ1 results (GIF/heatmaps), RQ2 result, one takeaway.
 - [ ] **A17 — Final assembly** (after S3): merge B's work, write `main.tex` with all `\input`s, draft `04_conclusions.tex` (leave [HUMAN] parts), complete the README "Reproduce" section (one command per figure, expected run time on a laptop), compile, check that every figure in the report exists in `figures/`. Remove the `review` option.

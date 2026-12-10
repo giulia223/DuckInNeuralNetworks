@@ -30,3 +30,6 @@ Thumbs.db
 
 # smoke tests of the experiment scripts (--quick)
 results/*_quick/
+
+# copies to upload to Overleaf
+report/overleaf/

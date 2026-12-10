@@ -1,0 +1,236 @@
+\pdfoutput=1
+\documentclass[11pt]{article}
+% The "review" option is left out on purpose: it would hide our names.
+\usepackage{acl}
+\usepackage{times}
+\usepackage{latexsym}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\graphicspath{{../figures/}{figures/}{./}}
+\newcommand{\todo}[1]{\textbf{[TODO: #1]}}
+
+\title{Duck in the Weights: How Initial Weights Shape a Trained Network \\
+{\normalsize Preliminary report, Archaeology of Intelligent Machines, 2026}}
+
+% TODO [HUMAN]: Silviu's full name, and both emails.
+\author{Giulia Poalelungi \\ \texttt{\todo{email}} \\\And
+Silviu \todo{surname} \\ \texttt{\todo{email}}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+How much does a neural network's random starting point shape what it becomes after training?
+We draw a duck into the initial weights of a network, train it, and check whether the duck is still there.
+We start by re-implementing \citet{jesus2021effect}, who did this with the letter ``a'' in small fully connected networks, and then plan to extend it to initialization schemes, other architectures, and curriculum learning.
+In our first 28 runs, wide networks keep the duck and narrow networks lose it, as in the original paper.
+We also find that some ways of drawing the duck disturb the training they are meant to observe.
+\end{abstract}
+
+\section{Introduction}
+\label{section:intro}
+
+Training a network means changing its weights, but how far do they move?
+\citet{jesus2021effect} measure this in networks with two hidden layers, trained with plain stochastic gradient descent (SGD).
+They report three kinds of behaviour.
+\emph{Wide} networks reach a low loss and stay close to their initial weights.
+\emph{Narrow} networks train poorly and drift far.
+\emph{Mid-size} networks train well for a long time, then their loss suddenly jumps and the weights move far away.
+To make this visible, they set all weights outside the shape of a letter ``a'' to zero before training.
+In a wide network the letter is still readable after 1,000 epochs.
+A similar idea, a smiley face drawn into a small image classifier, was recently shared on social media \citep{depue2026smiley}.
+
+We ask four questions:
+\begin{itemize}
+  \item \textbf{RQ1.} Do the paper's results reproduce, with a duck instead of an ``a''?
+  \item \textbf{RQ2.} How do the initialization scheme and its scale affect training and the duck?
+  \item \textbf{RQ3.} Does this hold for other architectures (CNN, ResNet, ViT) and optimizers?
+  \item \textbf{RQ4.} Does curriculum learning, showing easy examples first, change how far weights move?
+\end{itemize}
+
+\paragraph{Contributions.}
+\textbf{Giulia:} the shared code (drawing the duck, training, metrics, plots), RQ1 and RQ2.
+\textbf{Silviu:} the CNN, ResNet and ViT models, RQ3, the curriculum learning code, RQ4, and the data analysis.
+We know of no public code for the original paper, so ours is also meant as an open re-implementation.
+
+\subsection{Related work}
+
+\paragraph{Why weights may barely move.}
+Theory suggests that very wide networks stay near their starting point.
+\citet{li2018learning} show this for wide two-layer networks on well-separated data.
+In the limit of infinite width, training a network is equivalent to using a fixed kernel \citep{jacot2018neural}, and wide networks behave like linear models around their initial weights \citep{lee2019wide}.
+\citet{chizat2019lazy} call this ``lazy training''.
+They show that it comes from the scale of the model, not only from its width, and that convolutional networks perform worse in this regime.
+\citet{woodworth2020kernel} study how the scale of the initial weights moves a model between a ``kernel'' regime and a ``rich'' regime.
+\citet{geiger2020disentangling} compare both regimes on image datasets: in their tests fully connected networks generally did better when lazy, unlike convolutional networks.
+This motivates RQ2 and RQ3.
+
+\paragraph{Initialization.}
+The common schemes choose the variance of the initial weights so that signals keep a stable size across layers \citep{glorot2010understanding,he2015delving}.
+Orthogonal matrices are an alternative \citep{saxe2014exact}, which can be combined with a rescaling based on data \citep{mishkin2016all}.
+
+\paragraph{What the starting point decides.}
+\citet{nagarajan2019generalization} argue that SGD implicitly limits the distance from initialization, and that this matters for generalization.
+\citet{frankle2019lottery} find small subnetworks that train well only because of their initial weights.
+\citet{frankle2020early} show that much already changes in the first few hundred updates.
+
+\section{Approach}
+\label{section:approach}
+
+The code is at \url{https://github.com/giulia223/DuckInNeuralNetworks}.
+We use Python, PyTorch, scikit-image and matplotlib.
+
+\subsection{Data and compute}
+
+% Person B writes sections/prelim_b.tex (task B7): datasets, exploratory analysis, compute, plans for RQ3 and RQ4.
+\IfFileExists{sections/prelim_b.tex}{\input{sections/prelim_b}}{%
+\todo{Silviu: datasets, exploratory data analysis, compute, RQ3/RQ4 plan, curriculum learning related work (prelim\_b.tex)}
+
+}
+The results below use Fashion-MNIST \citep{xiao2017fashion}, with a small check on MNIST \citep{lecun1998gradient}.
+We train on random subsets of 10,000 or 20,000 images and always test on all 10,000 test images.
+All runs use a laptop CPU (Intel i7-12700H, 16\,GB of memory).
+The 28 runs below took 25 minutes in total.
+
+\subsection{Drawing the duck}
+
+We resize a picture of a duck to the shape of a weight matrix $W$, which gives a mask $M$ with 1 on the duck and 0 elsewhere.
+We compare four ways of using it:
+\begin{itemize}
+  \item \textbf{mask}, the original method: $W \leftarrow W \odot M$. Weights outside the duck become zero.
+  \item \textbf{additive}: $W \leftarrow W + 2\,\sigma_W (M - \overline{M})$, where $\sigma_W$ is the standard deviation of $W$.
+  \item \textbf{magnitude}: $W \leftarrow W \odot (1 + M)$. Weights on the duck are doubled.
+  \item \textbf{permute}, based on an idea by \citet{depue2026smiley}: we do not change $W$. Before training we choose an ordering of the weights that places the largest ones on the duck, and we use the same ordering to look at the weights later. Training is exactly the same as without a duck, so these runs are also our control.
+\end{itemize}
+
+\subsection{Metrics}
+
+As in the paper, we measure the root-mean-square deviation from the $m$ initial weights of a layer,
+\begin{equation*}
+\mathrm{RMSD}(t) = \sqrt{\frac{1}{m} \sum_{j=1}^{m} \bigl(w_j(t) - w_j(0)\bigr)^2}.
+\end{equation*}
+With the usual initialization, wide layers start with smaller weights, so a small RMSD does not always mean a small change.
+We therefore also report RMSD divided by the standard deviation of the initial weights.
+The \emph{duck score} is the correlation between the weights (or their absolute values, for mask and magnitude) and $M$.
+Its starting value depends on the method, so we report the share of the initial score that is kept.
+We also record loss and accuracy.
+
+\subsection{Models and plan}
+
+RQ1 uses networks with two hidden ReLU layers of equal width, Glorot-uniform initialization, zero biases, and SGD with learning rate 0.1 and batch size 128, as in the paper.
+RQ2 will compare four initialization schemes at three scales, for two widths.
+
+\subsection{First results}
+\label{section:results}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{rq1_heatmaps_widths.png}
+  \caption{The duck in the hidden-to-hidden weights of networks of different width (mask method, Fashion-MNIST, one seed). Dark means a large absolute weight. Each picture has its own grey scale.}
+  \label{fig:widths}
+\end{figure}
+
+\begin{table}[t]
+  \centering
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{rccccc}
+    \toprule
+    & \textbf{Test} & & \textbf{RMSD /} & \multicolumn{2}{c}{\textbf{Score kept}} \\
+    \textbf{Width} & \textbf{acc.} & \textbf{RMSD} & \textbf{init.\ std} & \textbf{all} & \textbf{live} \\
+    \midrule
+    32   & 0.825 & 0.2205 & 2.36 & 60\% & 39\% \\
+    64   & 0.847 & 0.1112 & 1.71 & 67\% & 52\% \\
+    128  & 0.855 & 0.0555 & 1.21 & 71\% & 59\% \\
+    256  & 0.857 & 0.0285 & 0.89 & 77\% & 67\% \\
+    512  & 0.861 & 0.0143 & 0.63 & 84\% & 76\% \\
+    1024 & 0.863 & 0.0072 & 0.45 & 90\% & 85\% \\
+    \bottomrule
+  \end{tabular}
+  \caption{Effect of width after 150 epochs on 10,000 Fashion-MNIST images (mask method, mean of two seeds; accuracy averaged over the last five epochs). ``Live'' counts only the rows of the matrix that can change during training.}
+  \label{tab:widths}
+\end{table}
+
+\paragraph{Wide networks keep the duck.}
+Figure~\ref{fig:widths} and Table~\ref{tab:widths} agree with the paper: the wider the network, the less its weights move and the better the duck survives.
+From width 32 to 1024, RMSD falls by a factor of 31, but relative to the size of the initial weights it falls only by a factor of 5.
+Much of the difference in raw RMSD therefore comes from the initialization itself.
+We also confirm that the largest initial weights tend to grow and keep their sign: among the largest 10\%, at least 98\% keep it at every width (mean over seeds).
+
+\begin{table}[t]
+  \centering
+  \small
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{lccc}
+    \toprule
+    & \multicolumn{2}{c}{\textbf{Test accuracy}} & \textbf{Score} \\
+    \textbf{Method} & \textbf{1 epoch} & \textbf{30 epochs} & \textbf{kept} \\
+    \midrule
+    \multicolumn{4}{l}{\emph{Width 512, duck in two layers, two seeds}} \\
+    permute (control) & 0.801 & 0.857 & 97\% \\
+    mask (paper)      & 0.782 & 0.846 & 92\% \\
+    magnitude         & 0.800 & 0.868 & 97\% \\
+    additive          & 0.105 & 0.397 & lost \\
+    \midrule
+    \multicolumn{4}{l}{\emph{Width 1024, duck in one layer, three seeds}} \\
+    permute (control) & 0.811 & 0.862 & 98\% \\
+    additive          & 0.373 & 0.839 & 95\% \\
+    \bottomrule
+  \end{tabular}
+  \caption{Effect of the drawing method (20,000 Fashion-MNIST images; the last accuracy is averaged over the last five epochs). With the additive duck in two layers, the two seeds end at 0.694 and 0.100.}
+  \label{tab:methods}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{rq1_probe_disturbance.png}
+  \caption{An additive duck in a single layer slows down training. Lines are means over three seeds, bands show the lowest and highest seed.}
+  \label{fig:disturb}
+\end{figure}
+
+\paragraph{The duck can disturb training.}
+Table~\ref{tab:methods} and Figure~\ref{fig:disturb} compare the drawing methods.
+The additive duck slows training strongly when it is in one layer, and in two layers one of the two seeds never learned.
+The original mask method trains well but has a side effect: about a third of the rows of the matrix contain no duck and start as zeros.
+Those neurons always output zero, receive no gradient, and never change.
+This makes the duck look more durable than it is (last column of Table~\ref{tab:widths}).
+For RQ2 to RQ4 we will therefore use the permute method.
+
+\section{Limitations and questions}
+\label{section:limitations}
+
+\paragraph{The sudden divergence is still untested.}
+None of our runs diverged.
+We saw only temporary loss spikes, more often in narrow networks.
+In the paper, divergence appeared only on the HASYv2 dataset \citep{thoma2017hasyv2}, after hundreds of epochs.
+We plan two long HASYv2 runs to test it.
+The paper does not fully explain the divergence.
+Possible causes are a learning rate at the edge of stability \citep{cohen2021gradient} or rounding errors in the loss \citep{liu2026grokking}.
+
+\paragraph{Small scale.}
+We use few seeds, small datasets, and at most 150 epochs instead of 1,000, because we only have laptops.
+
+\paragraph{Questions for the instructors.}
+\begin{enumerate}
+  \item Does the duck refer to something specific, such as the smiley-face posts mentioned above or Vaucanson's mechanical duck? Or is any picture fine?
+  \item Is ordering the training data from easy to hard what you have in mind for curriculum learning?
+  \item Is our scope right for two people, or should we drop the ViT or the curriculum part?
+  \item Is it acceptable that most of our training is much shorter than in the paper?
+  \item Is it fine that the permute duck is only visible through a fixed reordering of the weights?
+\end{enumerate}
+
+\section{Conclusions and future work}
+\label{section:conclusions}
+
+The paper's main result reproduces on Fashion-MNIST: wide networks keep the picture drawn into their initial weights, and narrow ones overwrite it.
+How the picture is drawn matters more than we expected.
+Next, we will run the HASYv2 experiment and the initialization study (RQ2), and then the architecture, optimizer and curriculum experiments (RQ3 and RQ4).
+
+\bibliographystyle{acl_natbib}
+\IfFileExists{refs_b.bib}{\bibliography{refs_a,refs_b}}{\bibliography{refs_a}}
+
+\end{document}

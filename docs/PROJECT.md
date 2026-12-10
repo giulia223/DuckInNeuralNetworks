@@ -177,6 +177,7 @@ DuckInNeuralNetworks/
 │   ├── rq1_imprint_methods.py  # A
 │   ├── rq1_width_sweep.py      # A
 │   ├── rq1_hasy.py             # A
+│   ├── rq1_figures.py          # A
 │   ├── rq2_init_sweep.py       # A
 │   ├── bench_models.py         # B
 │   ├── eda.py                  # B
@@ -512,7 +513,7 @@ Writing rules for Claude: English; every number must come from `results/**/summa
 
 | Change | Why | Affects B? |
 |---|---|---|
-| Default duck method is `permute` (RQ1: `mask`) instead of `additive` s=2 | Pilot, width 1024, seeds 0/1/2: additive 0.553 / 0.831 / 0.590 test accuracy vs. 0.848 / 0.842 / 0.801 without a duck | **Yes:** RQ3 and RQ4 |
+| Default duck method is `permute` (RQ1: `mask`) instead of `additive` s=2 | Pilot, width 1024, 10 epochs, seeds 0/1/2: additive 0.553 / 0.831 / 0.590 test accuracy vs. 0.848 / 0.842 / 0.801 without a duck. Full runs (30 epochs): nearly catches up with a duck in one layer, but one of two seeds never learned with ducks in two layers (`results/rq1/FINDINGS.md`) | **Yes:** RQ3 and RQ4 |
 | `Imprint` object and `view_2d`; `duck_score` / `duck_ssim` take an `Imprint` | `permute` must remember its ordering | **Yes**, if B calls the metrics directly; `run_experiment` is used as before |
 | RQ3 variants: the no-duck run is replaced by `mask_sgd` for every model; run count corrected to 16 (the old list added up to 17, not 13) | A `permute` run is already the no-duck control | **Yes:** RQ3 |
 | `rmsd_rel`, `score_kept`, early logging in epoch 1, all weight matrices tracked by default | Raw RMSD and raw scores are not comparable across widths and methods; much of the change happens early | No extra work |

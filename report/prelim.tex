@@ -207,9 +207,14 @@ For RQ2 to RQ4 we will therefore use the permute method.
 None of our runs diverged.
 We saw only temporary loss spikes, more often in narrow networks.
 In the paper, divergence appeared only on the HASYv2 dataset \citep{thoma2017hasyv2}, after hundreds of epochs.
-We plan two long HASYv2 runs to test it.
+We have prepared long HASYv2 runs to test it.
 The paper does not fully explain the divergence.
 Possible causes are a learning rate at the edge of stability \citep{cohen2021gradient} or rounding errors in the loss \citep{liu2026grokking}.
+
+\paragraph{Unknown settings.}
+The paper does not say how pixel values were scaled.
+We standardise them, which may make training faster and less stable than in the paper.
+For HASYv2 we will also test pixels between 0 and 1.
 
 \paragraph{Small scale.}
 We use few seeds, small datasets, and at most 150 epochs instead of 1,000, because we only have laptops.

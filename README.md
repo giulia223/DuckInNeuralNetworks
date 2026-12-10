@@ -35,6 +35,7 @@ Run scripts from the repository root. Datasets are downloaded to `data/` on firs
 | `python -m experiments.smoke` | `figures/smoke_duck.png` | about 10 s |
 | `python -m experiments.rq1_imprint_methods` | 14 runs in `results/rq1/` | 13 min |
 | `python -m experiments.rq1_width_sweep` | 14 runs in `results/rq1/` | 13 min |
+| `python -m experiments.rq1_hasy` | 3 runs in `results/rq1/` (not finished yet) | about 3 hours |
 | `python -m experiments.rq1_figures` | `results/rq1/summary.csv` and all `figures/rq1_*` (needs both commands above) | 1 min |
 
 More rows follow as experiments are finished.

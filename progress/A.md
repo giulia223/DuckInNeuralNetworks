@@ -39,6 +39,7 @@ Task list copied from `docs/PROJECT.md` §8. Tick a task when it is done and add
 - [x] **A10 — RQ1 E1.2** script + check + estimate + full run (the longest A run; if > 40 min reduce per §4).
   - **Notes:** 14 runs in 12.5 min, settings as in the spec. Duck score kept rises from 60% (width 32) to 90% (width 1024). No run diverged, many temporary loss spikes.
 - [ ] **A10b — RQ1 E1.3 HASYv2**: `hasyv2` loader, script, `--quick` check, then the 2 long runs in the background (start them early; they can run while writing).
+  - **Ready to run (Dec 10):** loader (first load takes ~7 min, then it is cached), script, figures. Full runs not started: `python -m experiments.rq1_hasy`, about 3 hours, then `python -m experiments.rq1_figures`. In a 30-epoch pilot (width 225) pixels from 0 to 1 matched the paper's test loss better (lowest ~0.91 near epoch 20) than standardised pixels, which overfit much faster. The duck kept only 44-49% of its score after 30 epochs, without divergence.
 - [ ] **A11 — RQ1 figures, `summary.csv`, `FINDINGS.md`** (compare explicitly with the paper's claims in §2.1).
   - **In progress (Dec 10):** figures, `summary.csv` and `FINDINGS.md` are done for E1.1 and E1.2 (`python -m experiments.rq1_figures`). E1.3 (HASYv2) is still missing.
 - [ ] **A12 — RQ2** script + run + figures + `summary.csv` + `FINDINGS.md`.

@@ -3,7 +3,7 @@
     python -m experiments.rq1_figures
 
 Run rq1_imprint_methods and rq1_width_sweep first: the pictures need the weight snapshots, which are
-not in git.
+not in git. The HASYv2 figures are added once rq1_hasy has finished runs.
 """
 import numpy as np
 import torch
@@ -12,7 +12,7 @@ from ducklab import plots, runner
 from ducklab.duck import Imprint, load_imprints
 from ducklab.metrics import duck_score
 from ducklab.plots import (heatmap_grid, init_vs_final_scatter, load_histories, load_snapshot,
-                           plot_curves)
+                           plot_curves, snapshot_epochs)
 
 RQ1 = runner.RESULTS / "rq1"
 FIGURES = runner.RESULTS.parent / "figures"
@@ -56,7 +56,7 @@ def summarise(df):
             "method": last.method, "seed": last.seed, "epochs": last.epoch,
             "train_loss": last.train_loss, "best_train_loss": g.train_loss.min(),
             "test_loss": last.test_loss, "train_acc": last.train_acc, "test_acc": last.test_acc,
-            "test_acc_epoch1": g[g.epoch == 1].test_acc.item(),
+            "test_acc_epoch1": g[g.epoch == 1].test_acc.max(),      # empty if not measured
             # One epoch can land on a loss spike, so also average the last five.
             "train_loss_last5": g.train_loss.tail(5).mean(), "test_acc_last5": g.test_acc.tail(5).mean(),
             "score_start": first.duck_score, "score_end": last.duck_score, "score_kept": last.score_kept,
@@ -71,6 +71,24 @@ def summarise(df):
             **weight_changes(run),
         })
     return plots.pd.DataFrame(rows)
+
+
+def hasy_figures(fc2):
+    """E1.3. The loss is measured every 5 epochs, so short spikes in between are not visible."""
+    hasy = fc2[fc2.run.str.startswith("hasy_")]
+    if hasy.empty:
+        print("no finished HASYv2 runs yet, skipping their figures")
+        return
+    pixels = hasy.pixels.map({"unit": "pixels 0 to 1", "standard": "standardised"})
+    hasy = hasy.assign(network=hasy.width.astype(int).astype(str) + ", " + pixels)
+    for y, name, logy in (("train_loss", "loss", True), ("global_rmsd", "rmsd", False),
+                          ("score_kept", "duckscore", False)):
+        plot_curves(hasy, y, "network", FIGURES / f"rq1_hasy_{name}.png", logy=logy, title="HASYv2")
+    runs = hasy.drop_duplicates("run")
+    available = set.intersection(*(set(snapshot_epochs(RQ1 / r)) for r in runs.run))
+    heatmap_grid([RQ1 / r for r in runs.run], DUCK_LAYER,
+                 [e for e in (0, 20, 100, 250) if e in available] + [-1],
+                 FIGURES / "rq1_hasy_heatmaps.png", labels=list(runs.network))
 
 
 def main():
@@ -105,6 +123,7 @@ def main():
         init_vs_final_scatter(RQ1 / f"width_w{w}_s0", DUCK_LAYER,
                               FIGURES / f"rq1_init_vs_final_w{w}.png", title=f"Width {w}, 150 epochs")
         plots.duck_gif(RQ1 / f"width_w{w}_s0", DUCK_LAYER, FIGURES / f"rq1_duck_w{w}.gif")
+    hasy_figures(fc2)
     print(f"{len(summary)} runs summarised in {RQ1 / 'summary.csv'}, figures in {FIGURES}")
 
 

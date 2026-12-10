@@ -132,7 +132,7 @@ The duck is a **visual probe**: a picture stamped into the initial weights. If i
 
 - Code must run on **CPU**, and use CUDA or Apple MPS automatically if available (`device="auto"`). On CPU call `torch.set_num_threads(min(8, os.cpu_count()))`: on A's laptop 6–14 threads were faster than all 20.
 - **Per run: ≤ 5 minutes. Per experiment script: ≤ 40 minutes. Per person total compute: ≤ ~2 hours.**
-- **One agreed exception:** E1.3 (`rq1_hasy.py`, A), 2 background runs of about 18 and 35 minutes (pilot estimate), `max_minutes=60`. The paper's divergence cannot be reproduced without it.
+- **One agreed exception:** E1.3 (`rq1_hasy.py`, A), 3 overnight runs, about 3 hours in total on A's laptop (measured; the first estimate of 18 and 35 minutes was too low), `max_minutes=180`. The paper's divergence cannot be reproduced without it.
 - Every experiment script must support:
   - `--quick`: 1–2 epochs on ≤ 2,000 samples, 1 seed, finishes in < 1 minute (smoke test).
   - `--resume` (default on): skip runs whose `history.json` already exists, so a sleeping laptop loses nothing.
@@ -275,6 +275,7 @@ def duck_ssim(w: torch.Tensor, imprint: Imprint) -> float:
 # ---------- ducklab/data.py ----------
 def get_datasets(name: str, subset: int | None = None, seed: int = 0, root: str = "data"):
     """name in {"mnist", "fashion_mnist", "cifar10", "hasyv2"}.
+    Add "_unit" (e.g. "hasyv2_unit") to keep pixels in 0..1 instead of normalising them.
     hasyv2 (E1.3 only): https://zenodo.org/records/259444, 32x32, 369 classes, official fold-1 split;
     read straight from the archive and cached as one tensor file.
     Returns (train_ds, test_ds, meta). Both are TensorDataset(x, y), x normalised float32
@@ -379,8 +380,8 @@ Common: batch 128, no augmentation, test set always full, duck method **`permute
 ### RQ1 — replication (A)
 - **E1.1 imprint methods** — `experiments/rq1_imprint_methods.py`. MLP 784-512-512-10, Glorot-uniform, zero bias, SGD lr 0.1, Fashion-MNIST subset 20k, 30 epochs. Methods {permute (= no-duck control), mask, additive, magnitude}, duck in `fc1.weight` and `fc2.weight`, seeds {0, 1} → 8 runs. Plus **does the probe disturb training?**: width 1024, duck in `fc2.weight` only, {permute, additive}, seeds {0, 1, 2} → 6 runs; also log the spectral norm of `fc2.weight` right after the imprint.
 - **E1.2 width sweep** — `experiments/rq1_width_sweep.py`. Same MLP with widths {32, 64, 128, 256, 512, 1024}, **mask** method in `fc2.weight` (hidden × hidden, like the paper), Fashion-MNIST subset 10k, 150 epochs (the overfitting regime; about 15 min in total), seeds {0, 1} → 12 runs. Expect gradual fading with smaller width, and short loss spikes that recover, not lasting divergence. Plus MNIST check: widths {64, 512}, seed 0 → 2 runs.
-- **E1.3 HASYv2 divergence** — `experiments/rq1_hasy.py` (the §4 exception, run in the background). MLP 1024-w-w-369, full fold-1 training set, **mask** in `fc2.weight`, SGD lr 0.1, 500 epochs, `eval_every=5`, widths {225 (should diverge), 512 (should not)}, seed 0 → 2 runs. If 225 does not diverge within 500 epochs, report that. **Optional**, only if it does: rerun 225 with lr 0.05, and with the loss computed in float64, to see which one removes the divergence. Note that Keras clips probabilities at 1e-7, so the paper's plateau near 16 may look different in PyTorch.
-- **Outputs:** `figures/rq1_heatmaps_methods.png` (rows=method, cols=epochs 0/1/5/final), `rq1_heatmaps_widths.png`, `rq1_loss_vs_epoch.png`, `rq1_rmsd_vs_epoch.png`, `rq1_duckscore_vs_epoch.png`, `rq1_init_vs_final_w64.png` and `_w512.png`, `rq1_duck_w512.gif`, `rq1_duck_w64.gif`, `rq1_probe_disturbance.png` (accuracy by method at width 1024), `rq1_hasy_loss_rmsd.png` + `rq1_hasy_heatmaps.png`; `results/rq1/summary.csv` (run, final train/test loss & acc, final RMSD, duck_score final and final/initial ratio, diverged_epoch); `results/rq1/FINDINGS.md`: what reproduced, what didn't, with numbers.
+- **E1.3 HASYv2 divergence** — `experiments/rq1_hasy.py` (the §4 exception, run in the background). MLP 1024-w-w-369, full fold-1 training set, **mask** in `fc2.weight`, SGD lr 0.1, 500 epochs, `eval_every=5`, seed 0 → 3 runs: width 225 (should diverge) and 512 (should not) with pixels from 0 to 1 (`hasyv2_unit`), and width 225 with standardised pixels (`hasyv2`). The paper does not state its pixel scaling; in a 30-epoch pilot 0 to 1 matched its curves better. If 225 does not diverge within 500 epochs, report that. **Optional**, only if it does: rerun 225 with lr 0.05, and with the loss computed in float64, to see which one removes the divergence. Note that Keras clips probabilities at 1e-7, so the paper's plateau near 16 may look different in PyTorch.
+- **Outputs:** `figures/rq1_heatmaps_methods.png` (rows=method, cols=epochs 0/1/5/final), `rq1_heatmaps_widths.png`, `rq1_loss_vs_epoch.png`, `rq1_rmsd_vs_epoch.png`, `rq1_duckscore_vs_epoch.png`, `rq1_init_vs_final_w64.png` and `_w512.png`, `rq1_duck_w512.gif`, `rq1_duck_w64.gif`, `rq1_probe_disturbance.png` (accuracy by method at width 1024), `rq1_hasy_loss.png`, `rq1_hasy_rmsd.png`, `rq1_hasy_duckscore.png`, `rq1_hasy_heatmaps.png`; `results/rq1/summary.csv` (run, final train/test loss & acc, final RMSD, duck_score final and final/initial ratio, diverged_epoch); `results/rq1/FINDINGS.md`: what reproduced, what didn't, with numbers.
 
 ### RQ2 — initialization (A)
 - `experiments/rq2_init_sweep.py`. MLP widths {128, 1024}, Fashion-MNIST subset 20k, 20 epochs, SGD lr 0.1, `permute` duck in `fc2.weight`. Schemes {glorot_uniform, he_normal, lecun_normal, orthogonal} × scales {0.25, 1, 4}, seed 0; plus seed 1 for scale 1 → 32 runs (~30–60 s each). Diverged/NaN runs are results, not errors (the pilot already gave NaN for Glorot, width 1024, scale 4).
@@ -518,6 +519,7 @@ Writing rules for Claude: English; every number must come from `results/**/summa
 | RQ3 variants: the no-duck run is replaced by `mask_sgd` for every model; run count corrected to 16 (the old list added up to 17, not 13) | A `permute` run is already the no-duck control | **Yes:** RQ3 |
 | `rmsd_rel`, `score_kept`, early logging in epoch 1, all weight matrices tracked by default | Raw RMSD and raw scores are not comparable across widths and methods; much of the change happens early | No extra work |
 | New E1.3 on HASYv2, with an exception to the compute rules | The paper's divergence appears only there | No |
+| `max_minutes` ignores time the laptop spends asleep; `"<dataset>_unit"` names keep pixels in 0..1 | Overnight runs; the paper does not state its pixel scaling | No, only additions |
 | A5 test expects 0.83, not 1 | Weights inside the duck still vary | No |
 | `spike_epochs` added; `diverged_epoch` now means the loss never recovers | The old rule (one epoch above 10× the best loss) marked healthy Fashion-MNIST runs as diverged | Only if B reads these fields |
 | `run_all` gives every script its command-line options | Same behaviour in all scripts | Use it in B6 and B8 |

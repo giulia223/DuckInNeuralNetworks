@@ -37,6 +37,19 @@ class TrainConfig:
     eval_every: int = 1                         # evaluate every k epochs (and always after the last)
 
 
+class Stopwatch:
+    """Seconds of actual work. A gap of over a minute means the laptop was asleep: not counted."""
+    def __init__(self):
+        self.total, self.last = 0.0, time.time()
+
+    def __call__(self) -> float:
+        now = time.time()
+        if 0 <= now - self.last < 60:
+            self.total += now - self.last
+        self.last = now
+        return self.total
+
+
 def pick_device(name: str = "auto") -> torch.device:
     if name != "auto":
         return torch.device(name)
@@ -146,7 +159,7 @@ def train(model: torch.nn.Module, train_ds, test_ds, cfg: TrainConfig,
     history = {"config": {**(run_config or {}), **asdict(cfg), "device": str(device)},
                "epochs": [], "early": [], "global_rmsd": [],
                "spike_epochs": [], "diverged_epoch": None, "stopped_early": None}
-    start = time.time()
+    elapsed = Stopwatch()
     examples_seen = 0
 
     def layer_metrics() -> dict:
@@ -165,7 +178,7 @@ def train(model: torch.nn.Module, train_ds, test_ds, cfg: TrainConfig,
             "epoch": epoch, "examples_seen": examples_seen,
             "train_loss": train_loss, "train_acc": train_acc,
             "test_loss": test_loss, "test_acc": test_acc,
-            "time_s": time.time() - start, "layers": layers})
+            "time_s": elapsed(), "layers": layers})
         count = sum(p.numel() for p in params.values())
         total = sum(layers[name]["rmsd"] ** 2 * p.numel() for name, p in params.items())
         history["global_rmsd"].append(math.sqrt(total / count) if count else None)
@@ -185,7 +198,7 @@ def train(model: torch.nn.Module, train_ds, test_ds, cfg: TrainConfig,
         else:
             order = torch.as_tensor(epoch_indices(epoch), dtype=torch.int64)
         for step, batch in enumerate(order.to(device).split(cfg.batch_size), start=1):
-            if time.time() - start > cfg.max_minutes * 60:
+            if elapsed() > cfg.max_minutes * 60:
                 history["stopped_early"] = "time_budget"
                 break
             optimizer.zero_grad(set_to_none=True)

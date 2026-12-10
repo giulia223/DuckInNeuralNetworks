@@ -200,3 +200,11 @@ def test_other_layer_types_and_optimizers(run, optimizer):
     for name in ("conv.weight", "attn.in_proj_weight"):
         assert 0.5 * first[name]["duck_score"] < last[name]["duck_score"] < 1.5 * first[name]["duck_score"]
     assert torch.load(out / "snapshots" / "epoch_0001.pt")["conv.weight"].shape == (48, 3)
+
+
+def test_stopwatch_ignores_sleep(monkeypatch):
+    import ducklab.train as t
+    now = iter([0, 10, 20, 9000, 9005])
+    monkeypatch.setattr(t.time, "time", lambda: next(now))
+    watch = t.Stopwatch()
+    assert [watch() for _ in range(4)] == [10, 20, 20, 25]

@@ -1,0 +1,28 @@
+# Progress: Person B (Silviu)
+
+Task list copied from `docs/PROJECT.md` §9. Tick a task when it is done and add 1–3 lines of notes under it.
+
+## Requests for the other person
+
+- None yet.
+
+## Tasks
+
+- [ ] **B0 — Setup** (~5 min): [HUMAN] accept the GitHub invite. Clone, create venv, `pip install -r requirements.txt`, branch `b-dev`. If A0 is not pushed yet, start B1–B4 in a local folder and move the files in once it is.
+- [ ] **B1 — Models** `ducklab/models/cnn.py`, `resnet.py`, `vit.py` per §7 RQ3, each with `build(**kw)` and `DEFAULT_DUCK_LAYERS` (names must exist in `named_parameters()`). Tests in `tests/test_models_b.py`: forward shapes on (2, C, H, W); every name in `DEFAULT_DUCK_LAYERS` exists and is 2-D or 4-D; parameter counts printed.
+- [ ] **B2 — `ducklab/curriculum.py`** (pure PyTorch, no dependency on A's code):
+  ```python
+  def difficulty_scores(x: Tensor, y: Tensor, n_classes: int, seed: int = 0) -> np.ndarray  # cross-fit, §7 RQ4
+  def make_epoch_indices(scores: np.ndarray, ordering: str, epochs: int,
+                         f0: float = 0.2, ramp: float = 0.5, seed: int = 0) -> Callable[[int], list[int]]
+  # ordering in {"curriculum", "anti", "random_paced", "standard"}; epochs are 1-based
+  ```
+  Tests: fractions follow `f(e)`; curriculum picks the lowest scores; anti picks the highest; random_paced has the same count as curriculum; standard returns a permutation of all indices; deterministic with seed.
+- [ ] **B3 — `experiments/bench_models.py`**: time 1 training epoch of each model (mlp from A once available; cnn, resnet8, vit_tiny) on the §7 subset sizes on this laptop with a plain loop; save `results/bench/bench.csv` and use it to confirm/adjust §7 settings to the §4 budget. Note the laptop CPU/GPU in the CSV.
+- [ ] **B4 — `experiments/eda.py`** (uses torchvision directly): for MNIST, Fashion-MNIST, CIFAR-10: train/test sizes, class counts, pixel mean/std per channel, one sample grid per dataset (2 rows × 10 classes) → `figures/eda_<dataset>.png`, `results/eda/eda.md` (table). Also make `figures/eda_duck_preview.png` only if `assets/duck.png` exists (else skip).
+- [ ] **B5 — Related work (B part)**: verify (web search) and add to `report/refs_b.bib`: Bengio et al. 2009, Hacohen & Weinshall 2019, Wu, Dyer & Neyshabur 2021, Zhang, Bengio & Singer 2022 (JMLR), He et al. 2016, Dosovitskiy et al. 2021, plus 1–2 sources on Vaucanson's Digesting Duck. Write `report/notes/related_work_b.md` (3–5 sentences per paper, in our own words).
+- [ ] **B6 — RQ3** *(needs v0.1-core)*: `experiments/rq3_architectures.py` with `--quick/--dry-run/--resume`, using `run_experiment`; run; figures; `results/rq3/summary.csv`; `FINDINGS.md`.
+- [ ] **B7 — Preliminary input (by Dec 11 evening)**: `report/sections/prelim_b.tex`: datasets + EDA table/figure, compute available (bench numbers), the RQ3/RQ4 plan, curriculum related work in 1 paragraph. Push to `main` and **[HUMAN] tell A**.
+- [ ] **B8 — RQ4** *(needs v0.1-core)*: compute scores, `experiments/rq4_curriculum.py`, run main + short-budget variants; figures incl. easy/hard grid; `summary.csv`; `FINDINGS.md`.
+- [ ] **B9 — Final report, B's sections** (§10).
+- [ ] **B10 — `slides/b.md`** (Marp, 5–6 slides): the Vaucanson hook, architectures + where the duck survives (RQ3), curriculum result (RQ4), comparison table, one takeaway.

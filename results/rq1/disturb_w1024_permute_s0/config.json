@@ -1,0 +1,37 @@
+{
+ "exp": "rq1",
+ "run_id": "disturb_w1024_permute_s0",
+ "model": "MLP",
+ "n_params": 1863690,
+ "dataset": "fashion_mnist",
+ "subset": 20000,
+ "init_scheme": "glorot_uniform",
+ "init_scale": 1.0,
+ "ducks": [
+  {
+   "param": "fc2.weight",
+   "method": "permute",
+   "strength": null
+  }
+ ],
+ "width": 1024,
+ "imprint": "permute",
+ "epochs": 30,
+ "batch_size": 128,
+ "optimizer": "sgd",
+ "lr": 0.1,
+ "momentum": 0.0,
+ "weight_decay": 0.0,
+ "seed": 0,
+ "device": "auto",
+ "max_minutes": 6.0,
+ "snapshot_epochs": null,
+ "diverge_factor": 10.0,
+ "diverge_min_loss": 0.1,
+ "early_log_steps": [
+  10,
+  50,
+  100
+ ],
+ "eval_every": 1
+}

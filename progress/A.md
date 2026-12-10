@@ -33,7 +33,8 @@ Task list copied from `docs/PROJECT.md` §8. Tick a task when it is done and add
   - **Notes:** checked by eye on real runs; colours checked for colour-blind readers. Colour scales are per picture, so compare shapes, not colour strength. The plots showed that `mask` leaves ~34% of fc2's neurons dead (see notes_a.md §4.4).
 - [x] **A8 — `experiments/smoke.py`** + tag: MLP width 256, Fashion-MNIST subset 2k, 3 epochs, mask duck → saves `figures/smoke_duck.png` (heatmap epochs 0 and 3). Must finish in < 1 min. Then: `pytest` green → merge `a-dev` into `main` → `git tag v0.1-core && git push --tags` → write "core ready" in `progress/A.md` and **[HUMAN] tell B**.
   - **Notes:** runs in about 10 s. Also tested the core with Conv2d, BatchNorm, attention and Adam/AdamW, because B's models need them.
-- [ ] **A9 — RQ1 E1.1** script + `--quick` check + `--dry-run` estimate + full run.
+- [x] **A9 — RQ1 E1.1** script + `--quick` check + `--dry-run` estimate + full run.
+  - **Notes:** 14 runs in 12.5 min, settings as in the spec. The additive duck slows training (one layer) or can stop it (two layers, one of two seeds).
 - [ ] **A10 — RQ1 E1.2** script + check + estimate + full run (the longest A run; if > 40 min reduce per §4).
 - [ ] **A10b — RQ1 E1.3 HASYv2**: `hasyv2` loader, script, `--quick` check, then the 2 long runs in the background (start them early; they can run while writing).
 - [ ] **A11 — RQ1 figures, `summary.csv`, `FINDINGS.md`** (compare explicitly with the paper's claims in §2.1).

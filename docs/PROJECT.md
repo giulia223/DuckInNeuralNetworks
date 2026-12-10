@@ -91,7 +91,7 @@ Jesus, Antunes, da Costa, Dorogovtsev, Mendes, Aguiar. *Effect of the initial co
 - **Metric:** root-mean-square deviation from init, `RMSD(t) = sqrt( (1/m) * Σ_j (w_j(t) − w_j(0))² )`.
 - **Imprint experiment:** they set to zero every initial weight outside the shape of the letter "a" in a weight matrix, then trained. In a wide network (512 units) the "a" was still clearly visible after 1,000 epochs and the loss was unaffected; in a mid-size network (256) it faded, mainly during a sudden divergence of the loss.
 - **Findings:** wide nets ("strong learners") reach low loss and stay close to init; narrow nets ("weak learners") drift far and train badly; mid-size nets ("unstable learners") train, then suddenly diverge, with RMSD jumping together with the loss. Final weights scatter around the diagonal `w_final ≈ w_init`; large initial weights tend to grow and keep their sign. Only loss is reported (no accuracy).
-- **Where the divergence happens:** only on **HASYv2** (Sec. 5: untrainability "could only be observed on networks training with the HASYv2 dataset"), at roughly 330–450 epochs for widths 150–250 (Fig. 2c), i.e. 390k+ steps. The width threshold (~300) is specific to that dataset and architecture. The letter figure is also HASYv2. On Fashion-MNIST expect gradual fading, not divergence.
+- **Where the divergence happens:** only on **HASYv2** (Sec. 5: untrainability "could only be observed on networks training with the HASYv2 dataset"), at roughly 330–450 epochs for widths 150–250 (Fig. 2c), i.e. 390k+ steps. The width threshold (~300) is specific to that dataset and architecture. The letter figure is also HASYv2. On Fashion-MNIST expect gradual fading, with short loss spikes that recover (as in the paper's Fig. 1a), not lasting divergence.
 - **RMSD caveat:** Glorot std is 1/√n for an n×n layer, so raw RMSD is smaller in wide nets partly because their weights start smaller. We always report RMSD / std(W₀) as well.
 
 ### 2.2 Why a duck
@@ -255,9 +255,12 @@ def view_2d(w: torch.Tensor, imprint: Imprint | None) -> torch.Tensor:
     """as_2d(w), re-ordered with imprint.order for "permute". Use it for ALL scoring and plotting.
     as_2d(w).flatten()[order].view(shape) is the picture."""
 
+def save_imprints(imprints: dict[str, Imprint], path) ; def load_imprints(path) -> dict[str, Imprint]
+
 # ---------- ducklab/metrics.py ----------
 def rmsd(w_t: torch.Tensor, w_0: torch.Tensor) -> float
 def rmsd_rel(w_t: torch.Tensor, w_0: torch.Tensor) -> float      # rmsd / std(w_0), comparable across widths
+def duck_view(w: torch.Tensor, imprint: Imprint) -> torch.Tensor     # x below: what scores and plots use
 def duck_score(w: torch.Tensor, imprint: Imprint) -> float:
     """Pearson correlation between x and mask2d (flattened), where v = view_2d(w, imprint) and
     x = v for "permute" and "additive", |v| for "mask" and "magnitude".
@@ -297,18 +300,21 @@ class TrainConfig:
     device: str = "auto"            # auto -> cuda > mps > cpu
     max_minutes: float = 6.0
     snapshot_epochs: list[int] | None = None   # None -> {0,1,2,5,10,20,50,100,...,last}
-    diverge_factor: float = 10.0    # flag divergence if train_loss > factor * best so far
+    diverge_factor: float = 10.0    # loss spike if train_loss > factor * best so far ...
+    diverge_min_loss: float = 0.1   # ... and above this. Diverged = a spike that never recovers (see history)
     early_log_steps: tuple[int, ...] = (10, 50, 100)   # layer metrics inside epoch 1, where much of the change happens
     eval_every: int = 1             # evaluate every k epochs (first and last always); E1.3 uses more
 
 def train(model, train_ds, test_ds, cfg: TrainConfig, duck_layers: dict[str, Imprint | None],
-          out_dir: Path, epoch_indices: Callable[[int], Sequence[int]] | None = None) -> dict:
+          out_dir: Path, epoch_indices: Callable[[int], Sequence[int]] | None = None,
+          run_config: dict | None = None) -> dict:
     """duck_layers: {param_name: Imprint | None} (None = layer is tracked for RMSD only, no duck).
     epoch_indices(e) -> train-set indices for epoch e (1-based), in the exact order to use;
     if None, a seeded random permutation of all indices each epoch.
     Evaluates once BEFORE training (epoch 0) and then every eval_every epochs.
     Writes out_dir/history.json (schema below) and snapshots; returns the history dict.
-    Stops on NaN/inf loss ("stopped_early": "nan") or time budget ("time_budget")."""
+    Stops on NaN/inf loss ("stopped_early": "nan"; the last logged epoch is the last good one)
+    or time budget ("time_budget")."""
 
 # history.json schema
 {
@@ -321,7 +327,8 @@ def train(model, train_ds, test_ds, cfg: TrainConfig, duck_layers: dict[str, Imp
   ],
   "early": [{"step": int, "layers": {...same as above...}}],   # from early_log_steps
   "global_rmsd": [f per logged epoch],   # over all tracked layers (default: every weight matrix, like the paper)
-  "diverged_epoch": int | null,
+  "spike_epochs": [int],                 # epochs with a loss spike; most recover
+  "diverged_epoch": int | null,          # start of a spike lasting to the end (>= 3 evaluations), or NaN
   "stopped_early": null | "nan" | "time_budget"
 }
 # snapshots: out_dir/snapshots/epoch_XXX.pt = {param_name: as_2d(weight).half()} for duck layers (gitignored)
@@ -336,10 +343,17 @@ class InitSpec:  scheme: str = "glorot_uniform"; scale: float = 1.0
 def run_experiment(exp: str, run_id: str, model_fn: Callable[[], nn.Module], dataset: str,
                    subset: int | None, cfg: TrainConfig, ducks: list[DuckSpec],
                    init: InitSpec | None = None, track: list[str] | None = None,
-                   epoch_indices=None, extra_config: dict | None = None) -> Path:
+                   epoch_indices=None, extra_config: dict | None = None,
+                   resume: bool = True, results_root: Path | None = None) -> Path:
     """Order: seed -> model_fn() -> apply_init (if init) -> imprint ducks -> train().
-    Output dir results/<exp>/<run_id>/. Skips if history.json exists (resume).
+    Output dir results/<exp>/<run_id>/. Skips if history.json exists (resume);
+    raises if that run was made with different settings.
     track: param names to log RMSD for (default: every Linear/Conv2d weight), plus all duck params."""
+
+def run_all(exp: str, runs: dict[str, dict], argv=None) -> argparse.Namespace:
+    """Command line for experiment scripts: gives them --quick, --dry-run, --resume/--no-resume, --only TEXT.
+    runs = {run_id: keyword arguments of run_experiment, without exp and run_id}.
+    --quick writes to results/<exp>_quick (gitignored)."""
 
 # ---------- ducklab/plots.py ----------
 def load_histories(exp: str) -> pd.DataFrame          # one row per (run, epoch, layer)
@@ -361,7 +375,7 @@ Common: batch 128, no augmentation, test set always full, duck method **`permute
 
 ### RQ1 — replication (A)
 - **E1.1 imprint methods** — `experiments/rq1_imprint_methods.py`. MLP 784-512-512-10, Glorot-uniform, zero bias, SGD lr 0.1, Fashion-MNIST subset 20k, 30 epochs. Methods {permute (= no-duck control), mask, additive, magnitude}, duck in `fc1.weight` and `fc2.weight`, seeds {0, 1} → 8 runs. Plus **does the probe disturb training?**: width 1024, duck in `fc2.weight` only, {permute, additive}, seeds {0, 1, 2} → 6 runs; also log the spectral norm of `fc2.weight` right after the imprint.
-- **E1.2 width sweep** — `experiments/rq1_width_sweep.py`. Same MLP with widths {32, 64, 128, 256, 512, 1024}, **mask** method in `fc2.weight` (hidden × hidden, like the paper), Fashion-MNIST subset 10k, 150 epochs (the overfitting regime; pilot estimate ~10 min in total), seeds {0, 1} → 12 runs. Expect gradual fading with smaller width, not divergence. Plus MNIST check: widths {64, 512}, seed 0 → 2 runs.
+- **E1.2 width sweep** — `experiments/rq1_width_sweep.py`. Same MLP with widths {32, 64, 128, 256, 512, 1024}, **mask** method in `fc2.weight` (hidden × hidden, like the paper), Fashion-MNIST subset 10k, 150 epochs (the overfitting regime; about 15 min in total), seeds {0, 1} → 12 runs. Expect gradual fading with smaller width, and short loss spikes that recover, not lasting divergence. Plus MNIST check: widths {64, 512}, seed 0 → 2 runs.
 - **E1.3 HASYv2 divergence** — `experiments/rq1_hasy.py` (the §4 exception, run in the background). MLP 1024-w-w-369, full fold-1 training set, **mask** in `fc2.weight`, SGD lr 0.1, 500 epochs, `eval_every=5`, widths {225 (should diverge), 512 (should not)}, seed 0 → 2 runs. If 225 does not diverge within 500 epochs, report that. **Optional**, only if it does: rerun 225 with lr 0.05, and with the loss computed in float64, to see which one removes the divergence. Note that Keras clips probabilities at 1e-7, so the paper's plateau near 16 may look different in PyTorch.
 - **Outputs:** `figures/rq1_heatmaps_methods.png` (rows=method, cols=epochs 0/1/5/final), `rq1_heatmaps_widths.png`, `rq1_loss_vs_epoch.png`, `rq1_rmsd_vs_epoch.png`, `rq1_duckscore_vs_epoch.png`, `rq1_init_vs_final_w64.png` and `_w512.png`, `rq1_duck_w512.gif`, `rq1_duck_w64.gif`, `rq1_probe_disturbance.png` (accuracy by method at width 1024), `rq1_hasy_loss_rmsd.png` + `rq1_hasy_heatmaps.png`; `results/rq1/summary.csv` (run, final train/test loss & acc, final RMSD, duck_score final and final/initial ratio, diverged_epoch); `results/rq1/FINDINGS.md`: what reproduced, what didn't, with numbers.
 
@@ -502,6 +516,8 @@ Writing rules for Claude: English; every number must come from `results/**/summa
 | `rmsd_rel`, `score_kept`, early logging in epoch 1, all weight matrices tracked by default | Raw RMSD and raw scores are not comparable across widths and methods; much of the change happens early | No extra work |
 | New E1.3 on HASYv2, with an exception to the compute rules | The paper's divergence appears only there | No |
 | A5 test expects 0.83, not 1 | Weights inside the duck still vary | No |
+| `spike_epochs` added; `diverged_epoch` now means the loss never recovers | The old rule (one epoch above 10× the best loss) marked healthy Fashion-MNIST runs as diverged | Only if B reads these fields |
+| `run_all` gives every script its command-line options | Same behaviour in all scripts | Use it in B6 and B8 |
 | Thread count `min(8, cpu_count)` | All 20 threads were slower on A's laptop | Use it in B3 |
 
 ---

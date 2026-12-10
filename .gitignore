@@ -27,3 +27,6 @@ report/**/*.toc
 .DS_Store
 Thumbs.db
 .claude/settings.local.json
+
+# smoke tests of the experiment scripts (--quick)
+results/*_quick/

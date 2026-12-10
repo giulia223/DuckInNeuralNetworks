@@ -93,7 +93,7 @@ Mask duck, 10k images, 150 epochs, seed 0:
 | 256 | 0.0008 | 77% | 0.88 |
 | 512 | 0.0007 | 84% | 0.63 |
 
-The width trend matches the paper. None of these four runs ended diverged. E1.2 is about 11.7k steps, over 30× fewer than the paper needed, and on a dataset where the paper saw no divergence.
+The width trend matches the paper. None of these four runs ended diverged. Later checks with the real code (widths 64 and 512) did show **temporary loss spikes**, e.g. 0.025 → 0.8 and back within 3 epochs, like the paper's own stable network in Fig. 1a. E1.2 is about 11.7k steps, over 30× fewer than the paper needed, and on a dataset where the paper saw no divergence.
 
 ### 4.3 Init scale (RQ2), width 256, 10 epochs, permutation duck
 
@@ -107,7 +107,7 @@ The width trend matches the paper. None of these four runs ended diverged. E1.2 
 - Width 1024 at scale 4 goes to NaN even without a duck. Expect failed cells in the RQ2 grid.
 
 ### 4.4 Compute
-- E1.2 should take roughly 10 minutes in total, far below the 40-minute limit.
+- E1.2 should take roughly 15 minutes in total with the real code (it also evaluates on all images every epoch), far below the 40-minute limit.
 - HASYv2 at width 256 is about 2 s per full epoch, so **500 epochs ≈ 18 min and 1000 ≈ 35 min** (timed on random data of the same shape).
 - 6–14 threads were faster than 20, so `set_num_threads(os.cpu_count())` from §4 is not the best setting here.
 

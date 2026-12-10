@@ -1,0 +1,37 @@
+{
+ "exp": "rq1",
+ "run_id": "mnist_w64_s0",
+ "model": "MLP",
+ "n_params": 55050,
+ "dataset": "mnist",
+ "subset": 10000,
+ "init_scheme": "glorot_uniform",
+ "init_scale": 1.0,
+ "ducks": [
+  {
+   "param": "fc2.weight",
+   "method": "mask",
+   "strength": null
+  }
+ ],
+ "width": 64,
+ "imprint": "mask",
+ "epochs": 150,
+ "batch_size": 128,
+ "optimizer": "sgd",
+ "lr": 0.1,
+ "momentum": 0.0,
+ "weight_decay": 0.0,
+ "seed": 0,
+ "device": "auto",
+ "max_minutes": 6.0,
+ "snapshot_epochs": null,
+ "diverge_factor": 10.0,
+ "diverge_min_loss": 0.1,
+ "early_log_steps": [
+  10,
+  50,
+  100
+ ],
+ "eval_every": 1
+}

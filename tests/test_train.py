@@ -172,3 +172,31 @@ def test_run_all_options(run, tmp_path, capsys):
     run_all("exp", runs, ["--only", "s1"])
     h = json.loads((tmp_path / "exp" / "w32_s1" / "history.json").read_text())
     assert len(h["epochs"]) == 4
+
+
+class ConvAttention(torch.nn.Module):
+    """A bit of everything that person B's models use."""
+    def __init__(self):
+        super().__init__()
+        self.conv = torch.nn.Conv2d(1, 16, 3, padding=1)
+        self.norm = torch.nn.BatchNorm2d(16)
+        self.attn = torch.nn.MultiheadAttention(16, 2, batch_first=True)
+        self.fc = torch.nn.Linear(16, 10)
+
+    def forward(self, x):
+        x = torch.relu(self.norm(self.conv(x))).flatten(2).transpose(1, 2)
+        return self.fc(self.attn(x, x, x, need_weights=False)[0].mean(1))
+
+
+@pytest.mark.parametrize("optimizer", ["sgd", "adam", "adamw"])
+def test_other_layer_types_and_optimizers(run, optimizer):
+    cfg = TrainConfig(epochs=1, optimizer=optimizer, lr=1e-3, weight_decay=5e-4, device="cpu")
+    ducks = [DuckSpec("conv.weight"), DuckSpec("attn.in_proj_weight", "mask")]
+    out = run_experiment("exp", optimizer, ConvAttention, "fake", None, cfg, ducks, InitSpec("orthogonal"))
+    first, last = (e["layers"] for e in json.loads((out / "history.json").read_text())["epochs"])
+    layers = last
+    assert set(layers) == {"conv.weight", "attn.in_proj_weight", "attn.out_proj.weight", "fc.weight"}
+    assert all(layer["rmsd"] > 0 for layer in layers.values())
+    for name in ("conv.weight", "attn.in_proj_weight"):
+        assert 0.5 * first[name]["duck_score"] < last[name]["duck_score"] < 1.5 * first[name]["duck_score"]
+    assert torch.load(out / "snapshots" / "epoch_0001.pt")["conv.weight"].shape == (48, 3)

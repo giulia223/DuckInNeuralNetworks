@@ -105,7 +105,7 @@ def to_json(value):
 def write_json(path: Path, value) -> None:
     """Write to a temporary file first, so an interrupted run never leaves half a file."""
     tmp = path.with_suffix(".tmp")
-    tmp.write_text(json.dumps(to_json(value), indent=1), encoding="utf8")
+    tmp.write_text(json.dumps(to_json(value), indent=1), encoding="utf8", newline="\n")
     tmp.replace(path)
 
 

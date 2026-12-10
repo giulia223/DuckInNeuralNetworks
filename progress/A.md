@@ -4,6 +4,9 @@ Task list copied from `docs/PROJECT.md` §8. Tick a task when it is done and add
 
 ## Requests for the other person
 
+- **Core ready (Dec 10):** tag `v0.1-core`. B6 and B8 are unblocked. Start from `docs/PROJECT.md` §6, and `experiments/smoke.py` as an example. `ducklab.runner.run_all` gives your scripts `--quick`, `--dry-run`, `--resume` and `--only`.
+- **Silviu:** download CIFAR-10 early; the server was very slow on Dec 10.
+- **Silviu:** the duck keeps its shape, so it is small in long, thin layers: it covers 1% of the CNN's `fc1` (128x3136), 4% of the ResNet's `fc`, 9% of the ViT's `qkv`, against 27% of a square layer. `permute` still works but starts from a lower score (0.18 / 0.34 / 0.49 against 0.77), so compare layers by `score_kept`. `mask` would set 99% of the CNN's `fc1` to zero, so I suggest masking only `conv2` in the CNN's `mask_sgd` runs.
 - **Silviu:** please read `docs/PROJECT.md` §12 before starting. The default duck method, the RQ3 variants and part of the §6 interface changed on Dec 10. Object now if something does not work for you; §6 is frozen at `v0.1-core`.
 
 ## Tasks
@@ -27,8 +30,9 @@ Task list copied from `docs/PROJECT.md` §8. Tick a task when it is done and add
 - [x] **A6 — `ducklab/train.py` + `ducklab/runner.py`** per §6, incl. epoch-0 evaluation, `examples_seen`, divergence flag, NaN stop, time guard, snapshots, resume. Test: 1-epoch run on 512 random samples writes a valid `history.json`; a custom `epoch_indices` is respected (examples_seen matches); a `permute` run and a run without a duck give identical losses.
   - **Notes:** reproduces the pilot on Fashion-MNIST (width 1024, 10 epochs: permute 0.848, additive 0.586 test accuracy). The spec's divergence rule marked healthy runs as diverged because of temporary loss spikes, so spikes and divergence are now separate. Added `run_all`, the shared command line. Evaluation on all images every epoch is a large part of the run time for short epochs; use `eval_every` if a script gets too slow.
 - [x] **A7 — `ducklab/plots.py`** per §6 (matplotlib only; heatmaps always through `view_2d`, with a diverging colormap centered at 0 for permute/additive, grayscale |W| for mask/magnitude; GIF via imageio, 1 frame per snapshot).
-  - **Notes:** checked by eye on real runs; colours checked for colour-blind readers. `diverged` panels and colour scales are per picture, so compare shapes, not colour strength. The plots showed that `mask` leaves ~34% of fc2's neurons dead (see notes_a.md §4.4).
-- [ ] **A8 — `experiments/smoke.py`** + tag: MLP width 256, Fashion-MNIST subset 2k, 3 epochs, mask duck → saves `figures/smoke_duck.png` (heatmap epochs 0 and 3). Must finish in < 1 min. Then: `pytest` green → merge `a-dev` into `main` → `git tag v0.1-core && git push --tags` → write "core ready" in `progress/A.md` and **[HUMAN] tell B**.
+  - **Notes:** checked by eye on real runs; colours checked for colour-blind readers. Colour scales are per picture, so compare shapes, not colour strength. The plots showed that `mask` leaves ~34% of fc2's neurons dead (see notes_a.md §4.4).
+- [x] **A8 — `experiments/smoke.py`** + tag: MLP width 256, Fashion-MNIST subset 2k, 3 epochs, mask duck → saves `figures/smoke_duck.png` (heatmap epochs 0 and 3). Must finish in < 1 min. Then: `pytest` green → merge `a-dev` into `main` → `git tag v0.1-core && git push --tags` → write "core ready" in `progress/A.md` and **[HUMAN] tell B**.
+  - **Notes:** runs in about 10 s. Also tested the core with Conv2d, BatchNorm, attention and Adam/AdamW, because B's models need them.
 - [ ] **A9 — RQ1 E1.1** script + `--quick` check + `--dry-run` estimate + full run.
 - [ ] **A10 — RQ1 E1.2** script + check + estimate + full run (the longest A run; if > 40 min reduce per §4).
 - [ ] **A10b — RQ1 E1.3 HASYv2**: `hasyv2` loader, script, `--quick` check, then the 2 long runs in the background (start them early; they can run while writing).

@@ -9,7 +9,9 @@ We then look at the initialization scheme and scale, other architectures (CNN, R
 
 Course project for *Archaeology of Intelligent Machines*, University of Bucharest, by Giulia and Silviu.
 
-**Status:** repository skeleton. No results yet.
+**Status:** the shared code works (`v0.1-core`). The experiments have not been run yet.
+
+![A duck in a 256x256 weight matrix before and after 3 epochs of training](figures/smoke_duck.png)
 
 ## Setup
 
@@ -26,8 +28,13 @@ pytest -q
 
 ## Reproduce
 
-To be filled in as experiments are finished: one command per figure, with its run time on a laptop.
-Scripts run from the repository root, as `python -m experiments.<name>`.
+Run scripts from the repository root. Datasets are downloaded to `data/` on first use.
+
+| Command | Output | Time on a laptop CPU |
+|---|---|---|
+| `python -m experiments.smoke` | `figures/smoke_duck.png` | about 10 s |
+
+More rows follow as experiments are finished.
 
 ## Where things are
 

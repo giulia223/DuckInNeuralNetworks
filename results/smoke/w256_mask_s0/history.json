@@ -1,0 +1,190 @@
+{
+ "config": {
+  "exp": "smoke",
+  "run_id": "w256_mask_s0",
+  "model": "MLP",
+  "n_params": 269322,
+  "dataset": "fashion_mnist",
+  "subset": 2000,
+  "init_scheme": "glorot_uniform",
+  "init_scale": 1.0,
+  "ducks": [
+   {
+    "param": "fc2.weight",
+    "method": "mask",
+    "strength": null
+   }
+  ],
+  "width": 256,
+  "epochs": 3,
+  "batch_size": 128,
+  "optimizer": "sgd",
+  "lr": 0.1,
+  "momentum": 0.0,
+  "weight_decay": 0.0,
+  "seed": 0,
+  "device": "cpu",
+  "max_minutes": 6.0,
+  "snapshot_epochs": null,
+  "diverge_factor": 10.0,
+  "diverge_min_loss": 0.1,
+  "early_log_steps": [
+   10,
+   50,
+   100
+  ],
+  "eval_every": 1
+ },
+ "epochs": [
+  {
+   "epoch": 0,
+   "examples_seen": 0,
+   "train_loss": 2.4465283203125,
+   "train_acc": 0.052,
+   "test_loss": 2.42930908203125,
+   "test_acc": 0.0657,
+   "time_s": 0.05630326271057129,
+   "layers": {
+    "fc1.weight": {
+     "rmsd": 0.0,
+     "rmsd_rel": 0.0,
+     "duck_score": null,
+     "duck_ssim": null
+    },
+    "fc2.weight": {
+     "rmsd": 0.0,
+     "rmsd_rel": 0.0,
+     "duck_score": 0.829653101496878,
+     "duck_ssim": 0.7247871078364775
+    },
+    "fc3.weight": {
+     "rmsd": 0.0,
+     "rmsd_rel": 0.0,
+     "duck_score": null,
+     "duck_ssim": null
+    }
+   }
+  },
+  {
+   "epoch": 1,
+   "examples_seen": 2000,
+   "train_loss": 0.8910235595703125,
+   "train_acc": 0.7,
+   "test_loss": 0.9430238647460938,
+   "test_acc": 0.6771,
+   "time_s": 0.17910432815551758,
+   "layers": {
+    "fc1.weight": {
+     "rmsd": 0.0018870346948932372,
+     "rmsd_rel": 0.04302843078167638,
+     "duck_score": null,
+     "duck_ssim": null
+    },
+    "fc2.weight": {
+     "rmsd": 0.003593495047719523,
+     "rmsd_rel": 0.11183854712726143,
+     "duck_score": 0.8182899889954728,
+     "duck_ssim": 0.41473096367348544
+    },
+    "fc3.weight": {
+     "rmsd": 0.009446227128127338,
+     "rmsd_rel": 0.1084190213347457,
+     "duck_score": null,
+     "duck_ssim": null
+    }
+   }
+  },
+  {
+   "epoch": 2,
+   "examples_seen": 4000,
+   "train_loss": 0.6987301635742188,
+   "train_acc": 0.753,
+   "test_loss": 0.7473660888671875,
+   "test_acc": 0.7341,
+   "time_s": 0.29494214057922363,
+   "layers": {
+    "fc1.weight": {
+     "rmsd": 0.0025146554307506172,
+     "rmsd_rel": 0.05733952716112688,
+     "duck_score": null,
+     "duck_ssim": null
+    },
+    "fc2.weight": {
+     "rmsd": 0.004603643952862127,
+     "rmsd_rel": 0.14327690572609603,
+     "duck_score": 0.8134415915943466,
+     "duck_ssim": 0.3927779227275774
+    },
+    "fc3.weight": {
+     "rmsd": 0.013143869597728864,
+     "rmsd_rel": 0.15085869300072485,
+     "duck_score": null,
+     "duck_ssim": null
+    }
+   }
+  },
+  {
+   "epoch": 3,
+   "examples_seen": 6000,
+   "train_loss": 0.699764892578125,
+   "train_acc": 0.7265,
+   "test_loss": 0.7652100463867187,
+   "test_acc": 0.6926,
+   "time_s": 0.4161653518676758,
+   "layers": {
+    "fc1.weight": {
+     "rmsd": 0.0029257604710518637,
+     "rmsd_rel": 0.06671360216805262,
+     "duck_score": null,
+     "duck_ssim": null
+    },
+    "fc2.weight": {
+     "rmsd": 0.00521723152974745,
+     "rmsd_rel": 0.16237328466162293,
+     "duck_score": 0.8101931595457633,
+     "duck_ssim": 0.3846020842923745
+    },
+    "fc3.weight": {
+     "rmsd": 0.015537841586305858,
+     "rmsd_rel": 0.1783354936941428,
+     "duck_score": null,
+     "duck_ssim": null
+    }
+   }
+  }
+ ],
+ "early": [
+  {
+   "step": 10,
+   "layers": {
+    "fc1.weight": {
+     "rmsd": 0.001524279276268388,
+     "rmsd_rel": 0.03475683065518244,
+     "duck_score": null,
+     "duck_ssim": null
+    },
+    "fc2.weight": {
+     "rmsd": 0.002984978630753092,
+     "rmsd_rel": 0.09289999536278873,
+     "duck_score": 0.8209279669482861,
+     "duck_ssim": 0.43442398392526804
+    },
+    "fc3.weight": {
+     "rmsd": 0.007552318534150703,
+     "rmsd_rel": 0.08668169557798955,
+     "duck_score": null,
+     "duck_ssim": null
+    }
+   }
+  }
+ ],
+ "global_rmsd": [
+  0.0,
+  0.002580114158927808,
+  0.0033961850297940066,
+  0.0039149939764231735
+ ],
+ "spike_epochs": [],
+ "diverged_epoch": null,
+ "stopped_early": null
+}

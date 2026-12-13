@@ -1,0 +1,530 @@
+{
+ "config": {
+  "exp": "rq3",
+  "run_id": "vit_tiny_permute_sgd_wd_s0",
+  "model": "vit_tiny",
+  "n_params": 546186,
+  "dataset": "cifar10",
+  "subset": 3000,
+  "init_scheme": "default",
+  "init_scale": 1.0,
+  "ducks": [
+   {
+    "param": "blocks.0.attn.qkv.weight",
+    "method": "permute",
+    "strength": null
+   },
+   {
+    "param": "blocks.3.attn.qkv.weight",
+    "method": "permute",
+    "strength": null
+   },
+   {
+    "param": "blocks.3.mlp.fc1.weight",
+    "method": "permute",
+    "strength": null
+   }
+  ],
+  "variant": "permute_sgd_wd",
+  "epochs": 10,
+  "batch_size": 128,
+  "optimizer": "sgd",
+  "lr": 0.05,
+  "momentum": 0.9,
+  "weight_decay": 0.0005,
+  "seed": 0,
+  "device": "cpu",
+  "max_minutes": 6.0,
+  "snapshot_epochs": null,
+  "diverge_factor": 10.0,
+  "diverge_min_loss": 0.1,
+  "early_log_steps": [
+   10,
+   50,
+   100
+  ],
+  "eval_every": 5
+ },
+ "epochs": [
+  {
+   "epoch": 0,
+   "examples_seen": 0,
+   "train_loss": 2.404107421875,
+   "train_acc": 0.085,
+   "test_loss": 2.393641064453125,
+   "test_acc": 0.0899,
+   "time_s": 25.494497060775757,
+   "layers": {
+    "patch_embed.weight": {
+     "rmsd": 0.0,
+     "rmsd_rel": 0.0,
+     "duck_score": null,
+     "duck_ssim": null
+    },
+    "blocks.0.attn.qkv.weight": {
+     "rmsd": 0.0,
+     "rmsd_rel": 0.0,
+     "duck_score": 0.49351431573365817,
+     "duck_ssim": 0.10262943930693655
+    },
+    "blocks.0.attn.proj.weight": {
+     "rmsd": 0.0,
+     "rmsd_rel": 0.0,
+     "duck_score": null,
+     "duck_ssim": null
+    },
+    "blocks.0.mlp.fc1.weight": {
+     "rmsd": 0.0,
+     "rmsd_rel": 0.0,
+     "duck_score": null,
+     "duck_ssim": null
+    },
+    "blocks.0.mlp.fc2.weight": {
+     "rmsd": 0.0,
+     "rmsd_rel": 0.0,
+     "duck_score": null,
+     "duck_ssim": null
+    },
+    "blocks.1.attn.qkv.weight": {
+     "rmsd": 0.0,
+     "rmsd_rel": 0.0,
+     "duck_score": null,
+     "duck_ssim": null
+    },
+    "blocks.1.attn.proj.weight": {
+     "rmsd": 0.0,
+     "rmsd_rel": 0.0,
+     "duck_score": null,
+     "duck_ssim": null
+    },
+    "blocks.1.mlp.fc1.weight": {
+     "rmsd": 0.0,
+     "rmsd_rel": 0.0,
+     "duck_score": null,
+     "duck_ssim": null
+    },
+    "blocks.1.mlp.fc2.weight": {
+     "rmsd": 0.0,
+     "rmsd_rel": 0.0,
+     "duck_score": null,
+     "duck_ssim": null
+    },
+    "blocks.2.attn.qkv.weight": {
+     "rmsd": 0.0,
+     "rmsd_rel": 0.0,
+     "duck_score": null,
+     "duck_ssim": null
+    },
+    "blocks.2.attn.proj.weight": {
+     "rmsd": 0.0,
+     "rmsd_rel": 0.0,
+     "duck_score": null,
+     "duck_ssim": null
+    },
+    "blocks.2.mlp.fc1.weight": {
+     "rmsd": 0.0,
+     "rmsd_rel": 0.0,
+     "duck_score": null,
+     "duck_ssim": null
+    },
+    "blocks.2.mlp.fc2.weight": {
+     "rmsd": 0.0,
+     "rmsd_rel": 0.0,
+     "duck_score": null,
+     "duck_ssim": null
+    },
+    "blocks.3.attn.qkv.weight": {
+     "rmsd": 0.0,
+     "rmsd_rel": 0.0,
+     "duck_score": 0.4906925384595301,
+     "duck_ssim": 0.10264302889472508
+    },
+    "blocks.3.attn.proj.weight": {
+     "rmsd": 0.0,
+     "rmsd_rel": 0.0,
+     "duck_score": null,
+     "duck_ssim": null
+    },
+    "blocks.3.mlp.fc1.weight": {
+     "rmsd": 0.0,
+     "rmsd_rel": 0.0,
+     "duck_score": 0.5870408834901238,
+     "duck_ssim": 0.08963755545023722
+    },
+    "blocks.3.mlp.fc2.weight": {
+     "rmsd": 0.0,
+     "rmsd_rel": 0.0,
+     "duck_score": null,
+     "duck_ssim": null
+    },
+    "head.weight": {
+     "rmsd": 0.0,
+     "rmsd_rel": 0.0,
+     "duck_score": null,
+     "duck_ssim": null
+    }
+   }
+  },
+  {
+   "epoch": 5,
+   "examples_seen": 15000,
+   "train_loss": 1.7726458740234374,
+   "train_acc": 0.34833333333333333,
+   "test_loss": 1.83281708984375,
+   "test_acc": 0.3202,
+   "time_s": 107.58668494224548,
+   "layers": {
+    "patch_embed.weight": {
+     "rmsd": 0.01964375225978502,
+     "rmsd_rel": 0.2370578760799712,
+     "duck_score": null,
+     "duck_ssim": null
+    },
+    "blocks.0.attn.qkv.weight": {
+     "rmsd": 0.009089106358580689,
+     "rmsd_rel": 0.1787718359070696,
+     "duck_score": 0.486021608872226,
+     "duck_ssim": 0.08544281511301473
+    },
+    "blocks.0.attn.proj.weight": {
+     "rmsd": 0.010974271143948335,
+     "rmsd_rel": 0.21518720777110678,
+     "duck_score": null,
+     "duck_ssim": null
+    },
+    "blocks.0.mlp.fc1.weight": {
+     "rmsd": 0.005139468351675357,
+     "rmsd_rel": 0.10044119096708429,
+     "duck_score": null,
+     "duck_ssim": null
+    },
+    "blocks.0.mlp.fc2.weight": {
+     "rmsd": 0.00658662267405417,
+     "rmsd_rel": 0.1824734604201486,
+     "duck_score": null,
+     "duck_ssim": null
+    },
+    "blocks.1.attn.qkv.weight": {
+     "rmsd": 0.0049110510707625395,
+     "rmsd_rel": 0.09615341532925718,
+     "duck_score": null,
+     "duck_ssim": null
+    },
+    "blocks.1.attn.proj.weight": {
+     "rmsd": 0.006678084807041594,
+     "rmsd_rel": 0.13106996848681748,
+     "duck_score": null,
+     "duck_ssim": null
+    },
+    "blocks.1.mlp.fc1.weight": {
+     "rmsd": 0.0035377389607978483,
+     "rmsd_rel": 0.06910496498656955,
+     "duck_score": null,
+     "duck_ssim": null
+    },
+    "blocks.1.mlp.fc2.weight": {
+     "rmsd": 0.004410139849461174,
+     "rmsd_rel": 0.12221054249754018,
+     "duck_score": null,
+     "duck_ssim": null
+    },
+    "blocks.2.attn.qkv.weight": {
+     "rmsd": 0.0033169175195487243,
+     "rmsd_rel": 0.06500436939429563,
+     "duck_score": null,
+     "duck_ssim": null
+    },
+    "blocks.2.attn.proj.weight": {
+     "rmsd": 0.004970022827117882,
+     "rmsd_rel": 0.097431431574016,
+     "duck_score": null,
+     "duck_ssim": null
+    },
+    "blocks.2.mlp.fc1.weight": {
+     "rmsd": 0.003243600321795332,
+     "rmsd_rel": 0.06367735868187041,
+     "duck_score": null,
+     "duck_ssim": null
+    },
+    "blocks.2.mlp.fc2.weight": {
+     "rmsd": 0.003964114391754386,
+     "rmsd_rel": 0.10986189312948128,
+     "duck_score": null,
+     "duck_ssim": null
+    },
+    "blocks.3.attn.qkv.weight": {
+     "rmsd": 0.002986003063663416,
+     "rmsd_rel": 0.05833448561478917,
+     "duck_score": 0.4897030115759695,
+     "duck_ssim": 0.10032333642155881
+    },
+    "blocks.3.attn.proj.weight": {
+     "rmsd": 0.0045547423959566855,
+     "rmsd_rel": 0.08973347598041462,
+     "duck_score": null,
+     "duck_ssim": null
+    },
+    "blocks.3.mlp.fc1.weight": {
+     "rmsd": 0.002889799148894528,
+     "rmsd_rel": 0.05645679169841855,
+     "duck_score": 0.5865500561552826,
+     "duck_ssim": 0.08877820804662855
+    },
+    "blocks.3.mlp.fc2.weight": {
+     "rmsd": 0.0035610830568503053,
+     "rmsd_rel": 0.0990785794756583,
+     "duck_score": null,
+     "duck_ssim": null
+    },
+    "head.weight": {
+     "rmsd": 0.044615476819845776,
+     "rmsd_rel": 0.8749079902738163,
+     "duck_score": null,
+     "duck_ssim": null
+    }
+   }
+  },
+  {
+   "epoch": 10,
+   "examples_seen": 30000,
+   "train_loss": 1.649480712890625,
+   "train_acc": 0.38533333333333336,
+   "test_loss": 1.7761141845703126,
+   "test_acc": 0.3505,
+   "time_s": 189.28305411338806,
+   "layers": {
+    "patch_embed.weight": {
+     "rmsd": 0.028674105695676286,
+     "rmsd_rel": 0.3460348361562984,
+     "duck_score": null,
+     "duck_ssim": null
+    },
+    "blocks.0.attn.qkv.weight": {
+     "rmsd": 0.013704482652515563,
+     "rmsd_rel": 0.26955075969969955,
+     "duck_score": 0.4753280653979388,
+     "duck_ssim": 0.07634066326677383
+    },
+    "blocks.0.attn.proj.weight": {
+     "rmsd": 0.015260142618750706,
+     "rmsd_rel": 0.29922602032014173,
+     "duck_score": null,
+     "duck_ssim": null
+    },
+    "blocks.0.mlp.fc1.weight": {
+     "rmsd": 0.00730683081059862,
+     "rmsd_rel": 0.14279819206830477,
+     "duck_score": null,
+     "duck_ssim": null
+    },
+    "blocks.0.mlp.fc2.weight": {
+     "rmsd": 0.00861382549473445,
+     "rmsd_rel": 0.23863436897198623,
+     "duck_score": null,
+     "duck_ssim": null
+    },
+    "blocks.1.attn.qkv.weight": {
+     "rmsd": 0.007590043302315063,
+     "rmsd_rel": 0.14860537499994467,
+     "duck_score": null,
+     "duck_ssim": null
+    },
+    "blocks.1.attn.proj.weight": {
+     "rmsd": 0.00928251944350172,
+     "rmsd_rel": 0.18218689431064947,
+     "duck_score": null,
+     "duck_ssim": null
+    },
+    "blocks.1.mlp.fc1.weight": {
+     "rmsd": 0.004993508656110778,
+     "rmsd_rel": 0.09754146494823462,
+     "duck_score": null,
+     "duck_ssim": null
+    },
+    "blocks.1.mlp.fc2.weight": {
+     "rmsd": 0.005567281041043926,
+     "rmsd_rel": 0.15427638566731092,
+     "duck_score": null,
+     "duck_ssim": null
+    },
+    "blocks.2.attn.qkv.weight": {
+     "rmsd": 0.005267319312164701,
+     "rmsd_rel": 0.10322800258604128,
+     "duck_score": null,
+     "duck_ssim": null
+    },
+    "blocks.2.attn.proj.weight": {
+     "rmsd": 0.0069635657138237,
+     "rmsd_rel": 0.13651248695592466,
+     "duck_score": null,
+     "duck_ssim": null
+    },
+    "blocks.2.mlp.fc1.weight": {
+     "rmsd": 0.004667743018996931,
+     "rmsd_rel": 0.0916356878059957,
+     "duck_score": null,
+     "duck_ssim": null
+    },
+    "blocks.2.mlp.fc2.weight": {
+     "rmsd": 0.005098270389977259,
+     "rmsd_rel": 0.14129401459603091,
+     "duck_score": null,
+     "duck_ssim": null
+    },
+    "blocks.3.attn.qkv.weight": {
+     "rmsd": 0.004494678368939807,
+     "rmsd_rel": 0.08780793089151966,
+     "duck_score": 0.4891339748827428,
+     "duck_ssim": 0.09831281812783216
+    },
+    "blocks.3.attn.proj.weight": {
+     "rmsd": 0.00660497870338114,
+     "rmsd_rel": 0.1301254047555224,
+     "duck_score": null,
+     "duck_ssim": null
+    },
+    "blocks.3.mlp.fc1.weight": {
+     "rmsd": 0.004274770417017557,
+     "rmsd_rel": 0.0835143934084294,
+     "duck_score": 0.586166752243141,
+     "duck_ssim": 0.08749015665148727
+    },
+    "blocks.3.mlp.fc2.weight": {
+     "rmsd": 0.004579267882424949,
+     "rmsd_rel": 0.12740712574967666,
+     "duck_score": null,
+     "duck_ssim": null
+    },
+    "head.weight": {
+     "rmsd": 0.05904437176988018,
+     "rmsd_rel": 1.157858131848707,
+     "duck_score": null,
+     "duck_ssim": null
+    }
+   }
+  }
+ ],
+ "early": [
+  {
+   "step": 10,
+   "layers": {
+    "patch_embed.weight": {
+     "rmsd": 0.005039595153914315,
+     "rmsd_rel": 0.06081708360452096,
+     "duck_score": null,
+     "duck_ssim": null
+    },
+    "blocks.0.attn.qkv.weight": {
+     "rmsd": 0.0024423154436252403,
+     "rmsd_rel": 0.04803741957633483,
+     "duck_score": 0.49302188000922326,
+     "duck_ssim": 0.10017710556088064
+    },
+    "blocks.0.attn.proj.weight": {
+     "rmsd": 0.003647847013517514,
+     "rmsd_rel": 0.07152821384843124,
+     "duck_score": null,
+     "duck_ssim": null
+    },
+    "blocks.0.mlp.fc1.weight": {
+     "rmsd": 0.001960261505609483,
+     "rmsd_rel": 0.03830960456564812,
+     "duck_score": null,
+     "duck_ssim": null
+    },
+    "blocks.0.mlp.fc2.weight": {
+     "rmsd": 0.002741837008898979,
+     "rmsd_rel": 0.07595888085295104,
+     "duck_score": null,
+     "duck_ssim": null
+    },
+    "blocks.1.attn.qkv.weight": {
+     "rmsd": 0.001503725389929676,
+     "rmsd_rel": 0.029441423002063608,
+     "duck_score": null,
+     "duck_ssim": null
+    },
+    "blocks.1.attn.proj.weight": {
+     "rmsd": 0.002462528505363536,
+     "rmsd_rel": 0.0483317512313644,
+     "duck_score": null,
+     "duck_ssim": null
+    },
+    "blocks.1.mlp.fc1.weight": {
+     "rmsd": 0.0014479992157529617,
+     "rmsd_rel": 0.02828471411090819,
+     "duck_score": null,
+     "duck_ssim": null
+    },
+    "blocks.1.mlp.fc2.weight": {
+     "rmsd": 0.002067319571415069,
+     "rmsd_rel": 0.0572880350652114,
+     "duck_score": null,
+     "duck_ssim": null
+    },
+    "blocks.2.attn.qkv.weight": {
+     "rmsd": 0.0012505791003282272,
+     "rmsd_rel": 0.02450863047254251,
+     "duck_score": null,
+     "duck_ssim": null
+    },
+    "blocks.2.attn.proj.weight": {
+     "rmsd": 0.0022038161263325242,
+     "rmsd_rel": 0.043203214066321924,
+     "duck_score": null,
+     "duck_ssim": null
+    },
+    "blocks.2.mlp.fc1.weight": {
+     "rmsd": 0.0013415186289738612,
+     "rmsd_rel": 0.02633627896185965,
+     "duck_score": null,
+     "duck_ssim": null
+    },
+    "blocks.2.mlp.fc2.weight": {
+     "rmsd": 0.0018343762179106084,
+     "rmsd_rel": 0.050838100038320955,
+     "duck_score": null,
+     "duck_ssim": null
+    },
+    "blocks.3.attn.qkv.weight": {
+     "rmsd": 0.0011420164567542876,
+     "rmsd_rel": 0.022310406636573635,
+     "duck_score": 0.490499245293896,
+     "duck_ssim": 0.1024114769796648
+    },
+    "blocks.3.attn.proj.weight": {
+     "rmsd": 0.0019198246976281823,
+     "rmsd_rel": 0.03782267544793625,
+     "duck_score": null,
+     "duck_ssim": null
+    },
+    "blocks.3.mlp.fc1.weight": {
+     "rmsd": 0.0011775090825139535,
+     "rmsd_rel": 0.023004500163935977,
+     "duck_score": 0.5869007555851627,
+     "duck_ssim": 0.08968911626664723
+    },
+    "blocks.3.mlp.fc2.weight": {
+     "rmsd": 0.0016971387216683244,
+     "rmsd_rel": 0.047218807040338186,
+     "duck_score": null,
+     "duck_ssim": null
+    },
+    "head.weight": {
+     "rmsd": 0.01887499188649978,
+     "rmsd_rel": 0.3701379520056241,
+     "duck_score": null,
+     "duck_ssim": null
+    }
+   }
+  }
+ ],
+ "global_rmsd": [
+  0.0,
+  0.006052121027444318,
+  0.008622895647928777
+ ],
+ "spike_epochs": [],
+ "diverged_epoch": null,
+ "stopped_early": null
+}

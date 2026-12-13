@@ -36,11 +36,12 @@ RQ3 = runner.RESULTS / EXP
 FIGURES = runner.RESULTS.parent / "figures"
 MIN_MASK_COVERAGE = 0.05
 
-# model -> (module, dataset, subset, epochs, eval_every, seeds); §7 asks for subsets 20k / 10k / 10k
+# model -> (module, dataset, subset, epochs, eval_every, seeds). §7 asks for subsets 20k / 10k / 10k and evaluation
+# every epoch; reduced (subset first, §4) from results/bench/bench.csv so the 16 runs take ~40 min on an i5-1135G7.
 SETTINGS = {
-    "cnn": (cnn, "fashion_mnist", 10_000, 8, 2, (0, 1)),
-    "resnet8": (resnet, "cifar10", 5_000, 10, 2, (0,)),
-    "vit_tiny": (vit, "cifar10", 5_000, 10, 5, (0,)),
+    "cnn": (cnn, "fashion_mnist", 10_000, 8, 4, (0, 1)),
+    "resnet8": (resnet, "cifar10", 5_000, 10, 5, (0,)),
+    "vit_tiny": (vit, "cifar10", 3_000, 10, 5, (0,)),
 }
 VARIANTS = ("permute_sgd", "permute_adam", "permute_sgd_wd", "mask_sgd")
 

@@ -8,8 +8,10 @@ Task list copied from `docs/PROJECT.md` §9. Tick a task when it is done and add
 
 ## Tasks
 
-- [ ] **B0 — Setup** (~5 min): [HUMAN] accept the GitHub invite. Clone, create venv, `pip install -r requirements.txt`, branch `b-dev`. If A0 is not pushed yet, start B1–B4 in a local folder and move the files in once it is.
-- [ ] **B1 — Models** `ducklab/models/cnn.py`, `resnet.py`, `vit.py` per §7 RQ3, each with `build(**kw)` and `DEFAULT_DUCK_LAYERS` (names must exist in `named_parameters()`). Tests in `tests/test_models_b.py`: forward shapes on (2, C, H, W); every name in `DEFAULT_DUCK_LAYERS` exists and is 2-D or 4-D; parameter counts printed.
+- [x] **B0 — Setup** (~5 min): [HUMAN] accept the GitHub invite. Clone, create venv, `pip install -r requirements.txt`, branch `b-dev`. If A0 is not pushed yet, start B1–B4 in a local folder and move the files in once it is.
+  - **Notes (Dec 13):** Fedora, Python 3.14, CPU-only torch 2.15.0 (8 cores, no GPU). Branch `b-dev`. All 80 tests of the core pass.
+- [x] **B1 — Models** `ducklab/models/cnn.py`, `resnet.py`, `vit.py` per §7 RQ3, each with `build(**kw)` and `DEFAULT_DUCK_LAYERS` (names must exist in `named_parameters()`). Tests in `tests/test_models_b.py`: forward shapes on (2, C, H, W); every name in `DEFAULT_DUCK_LAYERS` exists and is 2-D or 4-D; parameter counts printed.
+  - **Notes (Dec 13):** as specified. Parameters: cnn 421,642 (Fashion-MNIST) / 545,098 (CIFAR), resnet8 78,042, vit_tiny 546,186. `cnn.build` takes `img_size` (default 28 for 1 channel, 32 for 3). ViT attention is checked against `F.scaled_dot_product_attention`; every duck layer is in `runner.weight_names`, so its RMSD is tracked.
 - [ ] **B2 — `ducklab/curriculum.py`** (pure PyTorch, no dependency on A's code):
   ```python
   def difficulty_scores(x: Tensor, y: Tensor, n_classes: int, seed: int = 0) -> np.ndarray  # cross-fit, §7 RQ4

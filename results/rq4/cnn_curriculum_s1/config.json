@@ -1,0 +1,44 @@
+{
+ "exp": "rq4",
+ "run_id": "cnn_curriculum_s1",
+ "model": "CNN",
+ "n_params": 421642,
+ "dataset": "fashion_mnist",
+ "subset": 20000,
+ "init_scheme": "default",
+ "init_scale": 1.0,
+ "ducks": [
+  {
+   "param": "conv2.weight",
+   "method": "permute",
+   "strength": null
+  },
+  {
+   "param": "fc1.weight",
+   "method": "permute",
+   "strength": null
+  }
+ ],
+ "group": "cnn",
+ "ordering": "curriculum",
+ "f0": 0.2,
+ "ramp": 0.5,
+ "epochs": 8,
+ "batch_size": 128,
+ "optimizer": "sgd",
+ "lr": 0.05,
+ "momentum": 0.9,
+ "weight_decay": 0.0,
+ "seed": 1,
+ "device": "auto",
+ "max_minutes": 6.0,
+ "snapshot_epochs": null,
+ "diverge_factor": 10.0,
+ "diverge_min_loss": 0.1,
+ "early_log_steps": [
+  10,
+  50,
+  100
+ ],
+ "eval_every": 1
+}

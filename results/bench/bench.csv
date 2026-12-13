@@ -1,0 +1,7 @@
+model,input,n_train,epochs,train_s_per_epoch,eval_s_test_set,est_run_min,device,cpu,threads,torch
+mlp_w256,1x28x28,20000,15,1.63,0.08,0.47,cpu,11th Gen Intel(R) Core(TM) i5-1135G7 @ 2.40GHz,8,2.15.0+cpu
+mlp_w1024,1x28x28,20000,20,4.39,0.35,1.84,cpu,11th Gen Intel(R) Core(TM) i5-1135G7 @ 2.40GHz,8,2.15.0+cpu
+cnn,1x28x28,20000,8,14.06,4.86,4.06,cpu,11th Gen Intel(R) Core(TM) i5-1135G7 @ 2.40GHz,8,2.15.0+cpu
+resnet8,3x32x32,10000,10,26.07,10.28,8.11,cpu,11th Gen Intel(R) Core(TM) i5-1135G7 @ 2.40GHz,8,2.15.0+cpu
+vit_tiny,3x32x32,10000,10,51.97,26.05,18.21,cpu,11th Gen Intel(R) Core(TM) i5-1135G7 @ 2.40GHz,8,2.15.0+cpu
+vit_tiny_adamw,3x32x32,10000,10,54.6,22.78,17.45,cpu,11th Gen Intel(R) Core(TM) i5-1135G7 @ 2.40GHz,8,2.15.0+cpu

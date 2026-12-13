@@ -1,8 +1,7 @@
 # RQ3: does the duck survive beyond MLPs, and with Adam / weight decay?
 
-Status Dec 13, 2026: **15 of 16 runs done** (~37 min on a laptop CPU, i5-1135G7). `vit_tiny_mask_sgd_s0`
-was stopped when the laptop ran low on memory; rerun it with
-`python -m experiments.rq3_architectures --only vit_tiny_mask` (~3.5 min), then `--figures`.
+Status Dec 13, 2026: all 16 runs done (~41 min on a laptop CPU, i5-1135G7; the last run was stopped once
+when the laptop ran low on memory and rerun on its own).
 
 All numbers come from `summary.csv`. CNN: mean of seeds 0 and 1; ResNet-8 and ViT-tiny: one seed.
 
@@ -22,10 +21,10 @@ others keep a `permute` duck (CNN `fc1` 1%, ResNet `fc` 4%, see `figures/eda_duc
 | ResNet-8 | layer1.0.conv1 (27%) | 0.603 | 0.925 | 0.572 | 0.401 (mask) |
 | ResNet-8 | layer3.0.conv2 (27%) | 0.743 | 0.641 | 0.725 | **-0.246** (mask) |
 | ResNet-8 | fc (4%) | 0.907 | 0.998 | 0.884 | 0.728 |
-| ViT-tiny | blocks.0.attn.qkv (9%) | 0.965 | 0.956 | 0.963 | not run yet |
-| ViT-tiny | blocks.3.attn.qkv (9%) | 0.997 | 0.950 | 0.997 | not run yet |
-| ViT-tiny | blocks.3.mlp.fc1 (13%) | 0.998 | 0.978 | 0.998 | not run yet |
-| **Test accuracy** | CNN / ResNet-8 / ViT | 0.878 / 0.489 / 0.343 | 0.880 / 0.478 / 0.420 | 0.880 / 0.470 / 0.350 | 0.868 / 0.409 / - |
+| ViT-tiny | blocks.0.attn.qkv (9%) | 0.965 | 0.956 | 0.963 | 0.761 (mask) |
+| ViT-tiny | blocks.3.attn.qkv (9%) | 0.997 | 0.950 | 0.997 | 0.964 (mask) |
+| ViT-tiny | blocks.3.mlp.fc1 (13%) | 0.998 | 0.978 | 0.998 | 0.977 (mask) |
+| **Test accuracy** | CNN / ResNet-8 / ViT | 0.878 / 0.489 / 0.343 | 0.880 / 0.478 / 0.420 | 0.880 / 0.470 / 0.350 | 0.868 / 0.409 / 0.300 |
 
 For comparison, the MLP's `fc2` keeps 97-98% of its duck in RQ4 (`results/rq4/FINDINGS.md`).
 
@@ -47,7 +46,8 @@ ends negative (-0.25), i.e. the picture is inverted (`figures/rq3_heatmaps_resne
 likely reason is the BatchNorm after the conv: a channel whose output is always zero has zero variance, so
 BatchNorm scales its gradient by about 1/sqrt(eps). We did not test this directly (it could be checked by
 masking a conv layer that is not followed by BatchNorm). The mask duck also costs accuracy (ResNet 0.41 vs
-0.49, CNN 0.868 vs 0.878).
+0.49, CNN 0.868 vs 0.878, ViT 0.30 vs 0.34). In the ViT (LayerNorm, no BatchNorm) the masked duck fades
+most in the first block's `qkv` (0.76 kept, vs 0.96-0.98 in block 3) and is not inverted.
 
 ## Limits
 

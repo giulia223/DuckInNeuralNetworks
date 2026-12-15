@@ -1,0 +1,46 @@
+{
+ "exp": "rq3",
+ "run_id": "resnet8_permute_sgd_wd_s0",
+ "model": "resnet8",
+ "n_params": 78042,
+ "dataset": "cifar10",
+ "subset": 5000,
+ "init_scheme": "default",
+ "init_scale": 1.0,
+ "ducks": [
+  {
+   "param": "layer1.0.conv1.weight",
+   "method": "permute",
+   "strength": null
+  },
+  {
+   "param": "layer3.0.conv2.weight",
+   "method": "permute",
+   "strength": null
+  },
+  {
+   "param": "fc.weight",
+   "method": "permute",
+   "strength": null
+  }
+ ],
+ "variant": "permute_sgd_wd",
+ "epochs": 10,
+ "batch_size": 128,
+ "optimizer": "sgd",
+ "lr": 0.05,
+ "momentum": 0.9,
+ "weight_decay": 0.0005,
+ "seed": 0,
+ "device": "auto",
+ "max_minutes": 6.0,
+ "snapshot_epochs": null,
+ "diverge_factor": 10.0,
+ "diverge_min_loss": 0.1,
+ "early_log_steps": [
+  10,
+  50,
+  100
+ ],
+ "eval_every": 5
+}
